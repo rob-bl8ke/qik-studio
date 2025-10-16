@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -43,11 +44,13 @@ export class SidebarComponent implements OnInit {
     // Initialization logic
   }
 
-  constructor(private templateService: TemplateService) {}
+  constructor(
+    private templateService: TemplateService,
+    private router: Router
+  ) {}
 
   onNewTemplate(): void {
-    // TODO: Navigate to template editor in Phase 3
-    console.log('New template clicked');
+    this.router.navigate(['/editor/new']);
   }
 
   onImportTemplate(): void {

@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, OnDestroy, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { Template } from '../../../models/template.model';
 import { TemplateService } from '../../../services/template.service';
@@ -20,7 +21,10 @@ export class TemplateListComponent implements OnInit, OnDestroy, OnChanges {
   filteredTemplates: Template[] = [];
   private destroy$ = new Subject<void>();
 
-  constructor(private templateService: TemplateService) {}
+  constructor(
+    private templateService: TemplateService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.templateService.templates$
@@ -79,8 +83,7 @@ export class TemplateListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onEdit(template: Template): void {
-    // TODO: Navigate to editor in Phase 3
-    console.log('Edit template:', template.name);
+    this.router.navigate(['/editor', template.id]);
   }
 
   onDuplicate(template: Template): void {
