@@ -1,0 +1,76 @@
+<h2 mat-dialog-title>Add Widget</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="widgetForm" class="widget-form">
+    <!-- Title -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Field Title</mat-label>
+      <input matInput formControlName="title" placeholder="Enter field title">
+      @if (widgetForm.get('title')?.hasError('required') && widgetForm.get('title')?.touched) {
+        <mat-error>Title is required</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Type -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Widget Type</mat-label>
+      <mat-select formControlName="type">
+        @for (type of widgetTypes; track type.value) {
+          <mat-option [value]="type.value">{{ type.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Variable Name -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Variable Name</mat-label>
+      <input matInput formControlName="variableName" placeholder="&#64;variableName">
+      @if (widgetForm.get('variableName')?.hasError('required') && widgetForm.get('variableName')?.touched) {
+        <mat-error>Variable name is required</mat-error>
+      }
+      @if (widgetForm.get('variableName')?.hasError('pattern') && widgetForm.get('variableName')?.touched) {
+        <mat-error>Must start with &#64; and contain only letters, numbers, underscores</mat-error>
+      }
+      <mat-hint>Example: &#64;userName, &#64;email, &#64;age</mat-hint>
+    </mat-form-field>
+
+    <!-- Default Value -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Default Value</mat-label>
+      <input matInput formControlName="defaultValue" placeholder="Enter default value">
+    </mat-form-field>
+
+    <!-- Placeholder (optional) -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Placeholder Text (optional)</mat-label>
+      <input matInput formControlName="placeholder" placeholder="Enter placeholder text">
+    </mat-form-field>
+
+    <!-- Options (for select type) -->
+    @if (showOptionsField) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Options (comma-separated)</mat-label>
+        <input matInput formControlName="options" placeholder="Option1, Option2, Option3">
+        <mat-hint>Separate options with commas</mat-hint>
+      </mat-form-field>
+    }
+
+    <!-- Required Checkbox -->
+    <div class="checkbox-field">
+      <mat-checkbox formControlName="required">Required field</mat-checkbox>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-section">
+      <h3>Qik Script Preview</h3>
+      <pre class="code-preview">{{ previewScript() }}</pre>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSave()" [disabled]="widgetForm.invalid">
+    Insert Widget
+  </button>
+</mat-dialog-actions>

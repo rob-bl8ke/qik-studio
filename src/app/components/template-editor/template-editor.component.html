@@ -5,6 +5,9 @@
       {{ isEditMode ? 'Edit Template' : 'New Template' }}
     </span>
     <span class="spacer"></span>
+    <button mat-icon-button (click)="openWidgetBuilder()" matTooltip="Insert Widget">
+      <mat-icon>extension</mat-icon>
+    </button>
     <button mat-button (click)="onCancel()">
       <mat-icon>close</mat-icon>
       Cancel

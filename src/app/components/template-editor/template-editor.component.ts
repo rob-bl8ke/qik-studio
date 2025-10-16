@@ -8,10 +8,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog } from '@angular/material/dialog';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { TemplateService } from '../../services/template.service';
 import { Template } from '../../models/template.model';
+import { WidgetBuilderDialogComponent, WidgetConfig } from '../widget-builder-dialog/widget-builder-dialog.component';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 
 @Component({
@@ -26,7 +29,8 @@ import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
     MatFormFieldModule,
     MatInputModule,
     MatChipsModule,
-    MatToolbarModule
+    MatToolbarModule,
+    MatTooltipModule
   ],
   templateUrl: './template-editor.component.html',
   styleUrl: './template-editor.component.scss'
@@ -45,7 +49,8 @@ export class TemplateEditorComponent implements OnInit, AfterViewInit, OnDestroy
     private fb: FormBuilder,
     private templateService: TemplateService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private dialog: MatDialog
   ) {
     this.templateForm = this.fb.group({
       name: ['', Validators.required],
@@ -160,5 +165,67 @@ export class TemplateEditorComponent implements OnInit, AfterViewInit, OnDestroy
 
   onCancel(): void {
     this.router.navigate(['/']);
+  }
+
+  openWidgetBuilder(): void {
+    const dialogRef = this.dialog.open(WidgetBuilderDialogComponent, {
+      width: '600px',
+      data: null // or pass existing widget config for editing
+    });
+
+    dialogRef.afterClosed().subscribe((result: WidgetConfig | undefined) => {
+      if (result && this.editor) {
+        // Generate the Qik script
+        const script = this.generateQikScript(result);
+        
+        // Get current cursor position
+        const position = this.editor.getPosition();
+        
+        if (position) {
+          // Insert the script at cursor position
+          const range = new monaco.Range(
+            position.lineNumber,
+            position.column,
+            position.lineNumber,
+            position.column
+          );
+          
+          this.editor.executeEdits('insert-widget', [{
+            range: range,
+            text: script + '\n',
+            forceMoveMarkers: true
+          }]);
+          
+          // Move cursor to end of inserted text
+          const newPosition = new monaco.Position(
+            position.lineNumber + 1,
+            1
+          );
+          this.editor.setPosition(newPosition);
+          this.editor.focus();
+        }
+      }
+    });
+  }
+
+  private generateQikScript(config: WidgetConfig): string {
+    const metadata: string[] = [];
+    
+    metadata.push(`title="${config.title}"`);
+    metadata.push(`type="${config.type}"`);
+    
+    if (config.placeholder) {
+      metadata.push(`placeholder="${config.placeholder}"`);
+    }
+    
+    if (config.required) {
+      metadata.push('required="true"');
+    }
+    
+    if (config.type === 'select' && config.options && config.options.length > 0) {
+      metadata.push(`options="${config.options.join('|')}"`);
+    }
+    
+    return `[${metadata.join(', ')}] ${config.variableName} => "${config.defaultValue}";`;
   }
 }
