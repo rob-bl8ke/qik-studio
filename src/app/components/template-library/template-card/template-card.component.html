@@ -1,0 +1,64 @@
+<mat-card class="template-card">
+  <mat-card-header>
+    <mat-card-title>{{ template.name }}</mat-card-title>
+    <button mat-icon-button [matMenuTriggerFor]="menu" class="card-menu-button" (click)="$event.stopPropagation()">
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        <span>Edit</span>
+      </button>
+      <button mat-menu-item (click)="onDuplicate()">
+        <mat-icon>content_copy</mat-icon>
+        <span>Duplicate</span>
+      </button>
+      <button mat-menu-item (click)="onExport()">
+        <mat-icon>download</mat-icon>
+        <span>Export</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="onDelete()" class="delete-action">
+        <mat-icon>delete</mat-icon>
+        <span>Delete</span>
+      </button>
+    </mat-menu>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (template.description) {
+      <p class="template-description">{{ template.description }}</p>
+    } @else {
+      <p class="template-description no-description">No description</p>
+    }
+
+    @if (template.tags && template.tags.length > 0) {
+      <mat-chip-set class="template-tags">
+        @for (tag of template.tags; track tag) {
+          <mat-chip>{{ tag }}</mat-chip>
+        }
+      </mat-chip-set>
+    }
+
+    <div class="template-metadata">
+      <span class="metadata-item">
+        <mat-icon inline>update</mat-icon>
+        {{ getRelativeTime(template.modifiedAt) }}
+      </span>
+      @if (template.lastUsedAt) {
+        <span class="metadata-item">
+          <mat-icon inline>play_circle</mat-icon>
+          Used {{ getRelativeTime(template.lastUsedAt) }}
+        </span>
+      }
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <button mat-raised-button color="primary" (click)="onExecute()">
+      <mat-icon>play_arrow</mat-icon>
+      Execute
+    </button>
+  </mat-card-actions>
+</mat-card>

@@ -1,0 +1,40 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>Templates</h2>
+    <button mat-mini-fab color="primary" (click)="onNewTemplate()" aria-label="New Template">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <div class="sidebar-controls">
+    <!-- Search -->
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search templates</mat-label>
+      <input matInput [(ngModel)]="searchQuery" placeholder="Search by name or description">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+
+    <!-- Sort -->
+    <mat-form-field appearance="outline" class="sort-field">
+      <mat-label>Sort by</mat-label>
+      <mat-select [(ngModel)]="sortBy">
+        @for (option of sortOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Import Button -->
+    <button mat-stroked-button (click)="onImportTemplate()" class="import-button">
+      <mat-icon>upload</mat-icon>
+      Import Template
+    </button>
+  </div>
+
+  <div class="template-list-container">
+    <app-template-list 
+      [searchQuery]="searchQuery"
+      [sortBy]="sortBy">
+    </app-template-list>
+  </div>
+</div>

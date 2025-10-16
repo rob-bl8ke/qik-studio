@@ -1,0 +1,24 @@
+.template-list {
+  width: 100%;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+
+  p {
+    margin: 8px 0;
+  }
+
+  .hint {
+    font-size: 14px;
+    color: #999;
+  }
+}

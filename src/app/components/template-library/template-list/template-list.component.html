@@ -1,0 +1,25 @@
+<div class="template-list">
+  @if (filteredTemplates.length === 0 && searchQuery) {
+    <div class="empty-state">
+      <p>No templates found matching "{{ searchQuery }}"</p>
+    </div>
+  } @else if (filteredTemplates.length === 0) {
+    <div class="empty-state">
+      <p>No templates yet</p>
+      <p class="hint">Click the + button to create your first template</p>
+    </div>
+  } @else {
+    <div class="template-grid">
+      @for (template of filteredTemplates; track template.id) {
+        <app-template-card
+          [template]="template"
+          (execute)="onExecute($event)"
+          (edit)="onEdit($event)"
+          (duplicate)="onDuplicate($event)"
+          (delete)="onDelete($event)"
+          (export)="onExport($event)">
+        </app-template-card>
+      }
+    </div>
+  }
+</div>
