@@ -1,0 +1,138 @@
+<h2 mat-dialog-title>
+  <div class="dialog-title">
+    <mat-icon>info</mat-icon>
+    <span>Execution Details</span>
+  </div>
+</h2>
+
+<mat-dialog-content>
+  <!-- Execution Summary -->
+  <div class="execution-summary">
+    <div class="summary-item">
+      <mat-icon>description</mat-icon>
+      <div class="summary-content">
+        <span class="label">Template</span>
+        <span class="value">{{ execution.templateName }}</span>
+      </div>
+    </div>
+    
+    <div class="summary-item">
+      <mat-icon>schedule</mat-icon>
+      <div class="summary-content">
+        <span class="label">Executed</span>
+        <span class="value">{{ formatDate(execution.timestamp) }}</span>
+      </div>
+    </div>
+    
+    <div class="summary-item">
+      <mat-icon>input</mat-icon>
+      <div class="summary-content">
+        <span class="label">Inputs</span>
+        <span class="value">{{ inputCount }} variables</span>
+      </div>
+    </div>
+    
+    <div class="summary-item">
+      <mat-icon>output</mat-icon>
+      <div class="summary-content">
+        <span class="label">Outputs</span>
+        <span class="value">{{ outputCount }} documents</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabbed Content -->
+  <mat-tab-group class="detail-tabs">
+    <!-- Inputs Tab -->
+    <mat-tab label="Inputs">
+      <div class="tab-content">
+        @if (inputCount === 0) {
+          <div class="empty-message">
+            <mat-icon>info</mat-icon>
+            <p>No inputs were provided for this execution.</p>
+          </div>
+        } @else {
+          <div class="variables-grid">
+            @for (varName of inputVariables; track varName) {
+              <mat-card class="variable-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <code>{{ varName }}</code>
+                  </mat-card-title>
+                  <button mat-icon-button 
+                          (click)="copyToClipboard(execution.inputs[varName])"
+                          matTooltip="Copy value">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </mat-card-header>
+                <mat-card-content>
+                  <pre>{{ execution.inputs[varName] }}</pre>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Outputs Tab -->
+    <mat-tab label="Outputs">
+      <div class="tab-content">
+        @if (outputCount === 0) {
+          <div class="empty-message">
+            <mat-icon>info</mat-icon>
+            <p>No outputs were generated from this execution.</p>
+          </div>
+        } @else {
+          <div class="outputs-list">
+            @for (output of execution.outputs; track output.name) {
+              <mat-card class="output-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon>description</mat-icon>
+                    <code>{{ output.name }}</code>
+                  </mat-card-title>
+                  <div class="output-actions">
+                    <button mat-icon-button 
+                            (click)="copyToClipboard(output.content)"
+                            matTooltip="Copy content">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                    <button mat-icon-button 
+                            (click)="downloadOutput(output.name, output.content)"
+                            matTooltip="Download">
+                      <mat-icon>download</mat-icon>
+                    </button>
+                  </div>
+                </mat-card-header>
+                <mat-card-content>
+                  <pre class="output-content">{{ output.content }}</pre>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Raw Data Tab -->
+    <mat-tab label="Raw Data">
+      <div class="tab-content">
+        <div class="raw-data-header">
+          <p>Complete execution data in JSON format</p>
+          <button mat-raised-button color="primary" (click)="exportAsJson()">
+            <mat-icon>download</mat-icon>
+            Export JSON
+          </button>
+        </div>
+        <pre class="raw-data">{{ execution | json }}</pre>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onClose()">
+    Close
+  </button>
+</mat-dialog-actions>

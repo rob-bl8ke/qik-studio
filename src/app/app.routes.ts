@@ -7,6 +7,10 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'history',
+    loadComponent: () => import('./components/execution-history/execution-history.component').then(m => m.ExecutionHistoryComponent)
+  },
+  {
     path: 'editor/new',
     loadComponent: () => import('./components/template-editor/template-editor.component').then(m => m.TemplateEditorComponent)
   },

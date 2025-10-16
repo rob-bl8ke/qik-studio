@@ -5,8 +5,18 @@
       <span class="app-title">Qik Studio</span>
     </div>
     
-    <button mat-icon-button (click)="onSettingsClick()" aria-label="Settings">
-      <mat-icon>settings</mat-icon>
-    </button>
+    <div class="header-actions">
+      <button mat-button [routerLink]="['/']" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
+        <mat-icon>description</mat-icon>
+        Templates
+      </button>
+      <button mat-button [routerLink]="['/history']" routerLinkActive="active-link">
+        <mat-icon>history</mat-icon>
+        History
+      </button>
+      <button mat-icon-button (click)="onSettingsClick()" aria-label="Settings">
+        <mat-icon>settings</mat-icon>
+      </button>
+    </div>
   </div>
 </mat-toolbar>
