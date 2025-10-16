@@ -1,10 +1,12 @@
 import { Component, Input, OnInit, OnDestroy, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
 import { Template } from '../../../models/template.model';
 import { TemplateService } from '../../../services/template.service';
 import { TemplateCardComponent } from '../template-card/template-card.component';
+import { TemplateExecutionDialogComponent } from '../../template-execution-dialog/template-execution-dialog.component';
 
 @Component({
   selector: 'app-template-list',
@@ -23,7 +25,8 @@ export class TemplateListComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private templateService: TemplateService,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -78,8 +81,11 @@ export class TemplateListComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onExecute(template: Template): void {
-    // TODO: Navigate to execution view in Phase 5
-    console.log('Execute template:', template.name);
+    this.dialog.open(TemplateExecutionDialogComponent, {
+      width: '800px',
+      maxWidth: '90vw',
+      data: { template }
+    });
   }
 
   onEdit(template: Template): void {

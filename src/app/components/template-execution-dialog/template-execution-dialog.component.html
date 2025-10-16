@@ -1,0 +1,186 @@
+<h2 mat-dialog-title>
+  <mat-icon>play_arrow</mat-icon>
+  Execute Template: {{ data.template.name }}
+</h2>
+
+<mat-dialog-content>
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Extracting widgets from template...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error && !isLoading) {
+    <div class="error-container">
+      <mat-icon color="warn">error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-raised-button color="primary" (click)="extractWidgets()">
+        <mat-icon>refresh</mat-icon>
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Input Form and Results -->
+  @if (!isLoading && !error && inputForm) {
+    <mat-tab-group>
+      <!-- Inputs Tab -->
+      <mat-tab label="Inputs">
+        <div class="tab-content">
+          @if (widgets.length === 0) {
+            <div class="no-widgets">
+              <mat-icon>info</mat-icon>
+              <p>This template has no input widgets.</p>
+              <p class="hint">Click "Execute" to run the template.</p>
+            </div>
+          } @else {
+            <form [formGroup]="inputForm" class="input-form">
+              @for (widget of widgets; track widget.variableName) {
+                <div class="form-field-wrapper">
+                  <!-- Text Input -->
+                  @if (widget.type === 'text' || widget.type === 'email') {
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>{{ widget.title }}</mat-label>
+                      <input 
+                        matInput 
+                        [formControlName]="widget.variableName"
+                        [type]="widget.type"
+                        [placeholder]="widget.placeholder || ''">
+                      @if (widget.required) {
+                        <mat-icon matSuffix color="warn">star</mat-icon>
+                      }
+                    </mat-form-field>
+                  }
+
+                  <!-- Number Input -->
+                  @if (widget.type === 'number') {
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>{{ widget.title }}</mat-label>
+                      <input 
+                        matInput 
+                        type="number"
+                        [formControlName]="widget.variableName"
+                        [placeholder]="widget.placeholder || ''">
+                      @if (widget.required) {
+                        <mat-icon matSuffix color="warn">star</mat-icon>
+                      }
+                    </mat-form-field>
+                  }
+
+                  <!-- Date Input -->
+                  @if (widget.type === 'date') {
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>{{ widget.title }}</mat-label>
+                      <input 
+                        matInput 
+                        type="date"
+                        [formControlName]="widget.variableName">
+                      @if (widget.required) {
+                        <mat-icon matSuffix color="warn">star</mat-icon>
+                      }
+                    </mat-form-field>
+                  }
+
+                  <!-- Text Area -->
+                  @if (widget.type === 'textarea') {
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>{{ widget.title }}</mat-label>
+                      <textarea 
+                        matInput 
+                        rows="4"
+                        [formControlName]="widget.variableName"
+                        [placeholder]="widget.placeholder || ''">
+                      </textarea>
+                      @if (widget.required) {
+                        <mat-icon matSuffix color="warn">star</mat-icon>
+                      }
+                    </mat-form-field>
+                  }
+
+                  <!-- Select Dropdown -->
+                  @if (widget.type === 'select' && widget.options) {
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>{{ widget.title }}</mat-label>
+                      <mat-select [formControlName]="widget.variableName">
+                        @for (option of widget.options; track option) {
+                          <mat-option [value]="option">{{ option }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (widget.required) {
+                        <mat-icon matSuffix color="warn">star</mat-icon>
+                      }
+                    </mat-form-field>
+                  }
+
+                  <!-- Checkbox -->
+                  @if (widget.type === 'checkbox') {
+                    <mat-checkbox 
+                      [formControlName]="widget.variableName"
+                      class="checkbox-field">
+                      {{ widget.title }}
+                      @if (widget.required) {
+                        <mat-icon color="warn" class="required-icon">star</mat-icon>
+                      }
+                    </mat-checkbox>
+                  }
+                </div>
+              }
+            </form>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Results Tab -->
+      <mat-tab label="Results" [disabled]="!showResults">
+        <div class="tab-content">
+          @if (showResults && executionResult) {
+            <div class="results-container">
+              <div class="results-header">
+                <mat-icon color="primary">check_circle</mat-icon>
+                <h3>Execution Successful</h3>
+              </div>
+
+              <div class="results-grid">
+                @for (varName of outputVariables; track varName) {
+                  <div class="result-item">
+                    <div class="result-label">{{ varName }}</div>
+                    <div class="result-value">
+                      <pre>{{ executionResult.values[varName] }}</pre>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="no-results">
+              <mat-icon>pending_actions</mat-icon>
+              <p>No results yet.</p>
+              <p class="hint">Fill in the inputs and click "Execute" to see results.</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (!isLoading && !error) {
+    <button mat-button (click)="onReset()" [disabled]="isExecuting">
+      <mat-icon>refresh</mat-icon>
+      Reset
+    </button>
+    <button mat-raised-button color="primary" (click)="onExecute()" [disabled]="isExecuting || !inputForm.valid">
+      @if (isExecuting) {
+        <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+      } @else {
+        <mat-icon>play_arrow</mat-icon>
+      }
+      Execute
+    </button>
+  }
+  <button mat-button (click)="onClose()">Close</button>
+</mat-dialog-actions>
