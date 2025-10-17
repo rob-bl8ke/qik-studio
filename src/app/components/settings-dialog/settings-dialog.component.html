@@ -1,0 +1,204 @@
+<div class="settings-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon>settings</mat-icon>
+    Settings
+  </h2>
+
+  <mat-dialog-content>
+    <mat-tab-group>
+      <!-- General Tab -->
+      <mat-tab label="General">
+        <div class="tab-content">
+          <h3>Appearance</h3>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Theme</mat-label>
+            <mat-select 
+              [(ngModel)]="settings.theme" 
+              (selectionChange)="onThemeChange($event.value)">
+              <mat-option 
+                *ngFor="let option of themeOptions" 
+                [value]="option.value">
+                {{ option.label }}
+              </mat-option>
+            </mat-select>
+            <mat-hint>Choose your preferred color scheme</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Language</mat-label>
+            <mat-select [(ngModel)]="settings.language">
+              <mat-option value="en">English</mat-option>
+              <mat-option value="es">Español</mat-option>
+              <mat-option value="fr">Français</mat-option>
+            </mat-select>
+            <mat-hint>User interface language</mat-hint>
+          </mat-form-field>
+
+          <h3>Notifications</h3>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Default Duration (ms)</mat-label>
+            <input 
+              matInput 
+              type="number" 
+              [(ngModel)]="settings.notifications.duration"
+              min="1000"
+              max="10000"
+              step="500">
+            <mat-hint>How long notifications stay visible</mat-hint>
+          </mat-form-field>
+        </div>
+      </mat-tab>
+
+      <!-- API Tab -->
+      <mat-tab label="API Configuration">
+        <div class="tab-content">
+          <h3>Qik API Connection</h3>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>API URL</mat-label>
+            <input 
+              matInput 
+              type="url" 
+              [(ngModel)]="settings.qikApiUrl"
+              (blur)="onApiUrlChange()"
+              placeholder="http://localhost:5213">
+            <mat-hint>Base URL for the Qik API server</mat-hint>
+            <mat-error *ngIf="!isValidUrl(settings.qikApiUrl)">
+              Please enter a valid URL
+            </mat-error>
+          </mat-form-field>
+
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="testConnection()"
+            [disabled]="isTestingConnection || !isValidUrl(settings.qikApiUrl)">
+            <mat-icon>cloud_sync</mat-icon>
+            <span *ngIf="!isTestingConnection">Test Connection</span>
+            <span *ngIf="isTestingConnection">Testing...</span>
+          </button>
+
+          <div class="info-box" *ngIf="isTestingConnection">
+            <mat-spinner diameter="20"></mat-spinner>
+            <span>Connecting to API...</span>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Data Management Tab -->
+      <mat-tab label="Data Management">
+        <div class="tab-content">
+          <h3>Backup & Restore</h3>
+          
+          <div class="action-section">
+            <p class="section-description">
+              Export all your templates, execution history, and settings to a JSON file for backup.
+            </p>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="exportData()">
+              <mat-icon>file_download</mat-icon>
+              Export All Data
+            </button>
+          </div>
+
+          <div class="action-section">
+            <p class="section-description">
+              Import previously exported data. This will merge with your existing data.
+            </p>
+            <input 
+              type="file" 
+              accept="application/json"
+              (change)="onFileSelected($event)"
+              #fileInput
+              style="display: none">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="fileInput.click()">
+              <mat-icon>file_upload</mat-icon>
+              Import Data
+            </button>
+          </div>
+
+          <h3>Danger Zone</h3>
+          
+          <div class="action-section danger">
+            <p class="section-description">
+              Reset all settings to their default values. Your templates and execution history will not be affected.
+            </p>
+            <button 
+              mat-stroked-button 
+              color="warn" 
+              (click)="resetToDefaults()">
+              <mat-icon>restore</mat-icon>
+              Reset Settings
+            </button>
+          </div>
+
+          <div class="action-section danger">
+            <p class="section-description warning">
+              <strong>Warning:</strong> This will permanently delete all templates, execution history, and reset all settings. This action cannot be undone.
+            </p>
+            <button 
+              mat-raised-button 
+              color="warn" 
+              (click)="clearAllData()">
+              <mat-icon>delete_forever</mat-icon>
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- About Tab -->
+      <mat-tab label="About">
+        <div class="tab-content">
+          <div class="about-section">
+            <h3>Qik Studio</h3>
+            <p class="version">Version 1.0.0</p>
+            <p class="description">
+              A powerful template execution and management tool for the Qik API.
+            </p>
+
+            <h4>Features</h4>
+            <ul>
+              <li>✨ Template creation and management</li>
+              <li>🚀 One-click template execution</li>
+              <li>📊 Execution history tracking</li>
+              <li>🌙 Dark mode support</li>
+              <li>💾 Data export and import</li>
+              <li>🔔 Real-time notifications</li>
+            </ul>
+
+            <h4>Keyboard Shortcuts</h4>
+            <ul class="shortcuts">
+              <li><kbd>Ctrl</kbd> + <kbd>S</kbd> - Save template</li>
+              <li><kbd>Ctrl</kbd> + <kbd>E</kbd> - Execute template</li>
+              <li><kbd>Ctrl</kbd> + <kbd>,</kbd> - Open settings</li>
+            </ul>
+
+            <div class="links">
+              <a href="https://github.com/yourusername/qik-studio" target="_blank" mat-button>
+                <mat-icon>code</mat-icon>
+                Source Code
+              </a>
+              <a href="https://qik-api-docs.com" target="_blank" mat-button>
+                <mat-icon>description</mat-icon>
+                Documentation
+              </a>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="onSave()">Save</button>
+  </mat-dialog-actions>
+</div>

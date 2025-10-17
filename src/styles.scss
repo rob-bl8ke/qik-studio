@@ -2,3 +2,126 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Notification Snackbar Styles */
+.success-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #4caf50 !important;
+  }
+  .mat-mdc-snack-bar-label,
+  .mat-mdc-button {
+    color: white !important;
+  }
+}
+
+.error-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #f44336 !important;
+  }
+  .mat-mdc-snack-bar-label,
+  .mat-mdc-button {
+    color: white !important;
+  }
+}
+
+.info-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #2196f3 !important;
+  }
+  .mat-mdc-snack-bar-label,
+  .mat-mdc-button {
+    color: white !important;
+  }
+}
+
+.warning-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #ff9800 !important;
+  }
+  .mat-mdc-snack-bar-label,
+  .mat-mdc-button {
+    color: white !important;
+  }
+}
+
+/* Theme Styles */
+
+/* Light Theme (Default) */
+.light-theme {
+  --background-color: #fafafa;
+  --surface-color: #ffffff;
+  --primary-text-color: rgba(0, 0, 0, 0.87);
+  --secondary-text-color: rgba(0, 0, 0, 0.60);
+  --divider-color: rgba(0, 0, 0, 0.12);
+  --border-color: #e0e0e0;
+  
+  background-color: var(--background-color);
+  color: var(--primary-text-color);
+}
+
+/* Dark Theme */
+.dark-theme {
+  --background-color: #303030;
+  --surface-color: #424242;
+  --primary-text-color: rgba(255, 255, 255, 0.87);
+  --secondary-text-color: rgba(255, 255, 255, 0.60);
+  --divider-color: rgba(255, 255, 255, 0.12);
+  --border-color: #616161;
+  
+  background-color: var(--background-color);
+  color: var(--primary-text-color);
+
+  /* Material component overrides for dark theme */
+  .mat-mdc-card {
+    background-color: var(--surface-color);
+    color: var(--primary-text-color);
+  }
+
+  .mat-mdc-dialog-container {
+    background-color: var(--surface-color);
+    color: var(--primary-text-color);
+  }
+
+  .mat-drawer {
+    background-color: var(--surface-color);
+    color: var(--primary-text-color);
+  }
+
+  .mat-toolbar {
+    background-color: var(--surface-color);
+    color: var(--primary-text-color);
+  }
+
+  .mat-mdc-table {
+    background-color: var(--surface-color);
+    color: var(--primary-text-color);
+  }
+
+  .mat-mdc-form-field {
+    color: var(--primary-text-color);
+  }
+
+  /* Input fields */
+  .mat-mdc-input-element {
+    color: var(--primary-text-color);
+  }
+
+  /* Dividers and borders */
+  .mat-divider {
+    border-top-color: var(--divider-color);
+  }
+
+  /* Lists */
+  .mat-mdc-list-item {
+    color: var(--primary-text-color);
+  }
+
+  /* Menu */
+  .mat-mdc-menu-panel {
+    background-color: var(--surface-color);
+  }
+
+  .mat-mdc-menu-item {
+    color: var(--primary-text-color);
+  }
+}

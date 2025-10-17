@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qik Studio - Theme Tester</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #1565c0;
+        }
+        button.secondary {
+            background: #424242;
+        }
+        button.secondary:hover {
+            background: #303030;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            border-radius: 4px;
+        }
+        .code {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .success {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        .info {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Qik Studio Theme Tester</h1>
+        
+        <div class="status">
+            <p><strong>Current Theme:</strong> <span id="currentTheme" class="info">Loading...</span></p>
+            <p><strong>App Status:</strong> <span id="appStatus" class="info">Checking...</span></p>
+        </div>
+
+        <h2>Quick Theme Switch</h2>
+        <p>Click a button to change the theme and reload the app:</p>
+        
+        <button onclick="setTheme('light')">☀️ Light Theme</button>
+        <button onclick="setTheme('dark')">🌙 Dark Theme</button>
+        <button onclick="setTheme('auto')">🔄 Auto (System)</button>
+        
+        <h2>Test Actions</h2>
+        <button class="secondary" onclick="openApp()">🚀 Open Qik Studio</button>
+        <button class="secondary" onclick="clearSettings()">🗑️ Clear All Settings</button>
+        <button class="secondary" onclick="showCurrentSettings()">📋 Show Settings</button>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const APP_URL = 'http://localhost:4200';
+        const STORAGE_KEY = 'qik-studio.settings';
+
+        const DEFAULT_SETTINGS = {
+            theme: 'light',
+            qikApiUrl: 'http://localhost:5213',
+            language: 'en',
+            notifications: {
+                enabled: true,
+                duration: 3000
+            }
+        };
+
+        function getCurrentSettings() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                return stored ? JSON.parse(stored) : DEFAULT_SETTINGS;
+            } catch (e) {
+                return DEFAULT_SETTINGS;
+            }
+        }
+
+        function setTheme(theme) {
+            const settings = getCurrentSettings();
+            settings.theme = theme;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+            
+            showMessage(`✅ Theme set to: <strong>${theme}</strong>`, 'success');
+            updateStatus();
+            
+            // Open app in new tab with the new theme
+            setTimeout(() => {
+                window.open(APP_URL, '_blank');
+            }, 500);
+        }
+
+        function openApp() {
+            window.open(APP_URL, '_blank');
+        }
+
+        function clearSettings() {
+            if (confirm('Are you sure you want to clear all settings?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                showMessage('✅ All settings cleared!', 'success');
+                updateStatus();
+            }
+        }
+
+        function showCurrentSettings() {
+            const settings = getCurrentSettings();
+            const formatted = JSON.stringify(settings, null, 2);
+            showMessage(`<div class="code">${formatted}</div>`, 'info');
+        }
+
+        function showMessage(message, type) {
+            const output = document.getElementById('output');
+            output.innerHTML = `<div class="status" style="border-left-color: ${type === 'success' ? '#2e7d32' : '#1976d2'}">${message}</div>`;
+        }
+
+        function updateStatus() {
+            const settings = getCurrentSettings();
+            document.getElementById('currentTheme').textContent = settings.theme.toUpperCase();
+            
+            // Check if app is running
+            fetch(APP_URL)
+                .then(response => {
+                    document.getElementById('appStatus').textContent = '✅ Running';
+                    document.getElementById('appStatus').className = 'success';
+                })
+                .catch(error => {
+                    document.getElementById('appStatus').textContent = '❌ Not Running';
+                    document.getElementById('appStatus').className = 'info';
+                });
+        }
+
+        // Update status on load
+        updateStatus();
+        setInterval(updateStatus, 5000); // Refresh every 5 seconds
+    </script>
+</body>
+</html>
