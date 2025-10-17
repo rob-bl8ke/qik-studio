@@ -1,0 +1,78 @@
+<div class="error-boundary" *ngIf="hasError">
+  <div class="error-container">
+    <mat-card class="error-card">
+      <!-- Error Icon -->
+      <div class="error-icon">
+        <mat-icon>error_outline</mat-icon>
+      </div>
+
+      <!-- Error Title -->
+      <mat-card-header>
+        <mat-card-title>Oops! Something went wrong</mat-card-title>
+        <mat-card-subtitle>{{ errorMessage }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <!-- Error Content -->
+      <mat-card-content>
+        <p class="error-description">
+          We're sorry for the inconvenience. The application encountered an unexpected error.
+          Don't worry, your data is safe!
+        </p>
+
+        <!-- Suggested Actions -->
+        <div class="error-actions">
+          <h3>What you can do:</h3>
+          <ul>
+            <li>
+              <mat-icon>refresh</mat-icon>
+              Try reloading the page
+            </li>
+            <li>
+              <mat-icon>home</mat-icon>
+              Go back to the home page
+            </li>
+            <li>
+              <mat-icon>bug_report</mat-icon>
+              Report this issue if it persists
+            </li>
+          </ul>
+        </div>
+
+        <!-- Error Details (Development Mode) -->
+        <div class="error-details" *ngIf="isDevelopment">
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>code</mat-icon>
+                Technical Details
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            
+            <div class="stack-trace" *ngIf="errorStack">
+              <pre>{{ errorStack }}</pre>
+            </div>
+            
+            <div *ngIf="!errorStack">
+              <p>No stack trace available</p>
+            </div>
+          </mat-expansion-panel>
+        </div>
+      </mat-card-content>
+
+      <!-- Action Buttons -->
+      <mat-card-actions align="end">
+        <button mat-button (click)="goHome()">
+          <mat-icon>home</mat-icon>
+          Go Home
+        </button>
+        <button mat-raised-button color="primary" (click)="reloadApp()">
+          <mat-icon>refresh</mat-icon>
+          Reload Page
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Normal content slot (when no error) -->
+<ng-content *ngIf="!hasError"></ng-content>

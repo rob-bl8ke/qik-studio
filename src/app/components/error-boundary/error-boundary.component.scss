@@ -1,0 +1,222 @@
+.error-boundary {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-color, #fafafa);
+  z-index: 9999;
+  padding: 20px;
+
+  .error-container {
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .error-card {
+    text-align: center;
+
+    .error-icon {
+      margin: 24px 0;
+
+      mat-icon {
+        font-size: 80px;
+        width: 80px;
+        height: 80px;
+        color: #f44336;
+      }
+    }
+
+    mat-card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px;
+      margin-bottom: 16px;
+
+      mat-card-title {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+
+      mat-card-subtitle {
+        font-size: 16px;
+        color: var(--text-secondary, rgba(0, 0, 0, 0.6));
+      }
+    }
+
+    mat-card-content {
+      padding: 0 24px 24px;
+      text-align: left;
+
+      .error-description {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-secondary, rgba(0, 0, 0, 0.6));
+        margin-bottom: 24px;
+      }
+
+      .error-actions {
+        margin-bottom: 24px;
+
+        h3 {
+          font-size: 16px;
+          font-weight: 500;
+          margin-bottom: 12px;
+          color: var(--text-primary, rgba(0, 0, 0, 0.87));
+        }
+
+        ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text-primary, rgba(0, 0, 0, 0.87));
+
+            mat-icon {
+              font-size: 20px;
+              width: 20px;
+              height: 20px;
+              color: var(--primary-color, #1976d2);
+            }
+          }
+        }
+      }
+
+      .error-details {
+        margin-top: 24px;
+
+        .mat-expansion-panel {
+          box-shadow: none;
+          border: 1px solid var(--border-color, #e0e0e0);
+        }
+
+        mat-panel-title {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+
+        .stack-trace {
+          margin-top: 16px;
+          max-height: 300px;
+          overflow: auto;
+          background: #f5f5f5;
+          border: 1px solid #e0e0e0;
+          border-radius: 4px;
+          padding: 12px;
+
+          pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #333;
+          }
+        }
+      }
+    }
+
+    mat-card-actions {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color, #e0e0e0);
+
+      button {
+        mat-icon {
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+}
+
+// Dark theme support
+.dark-theme {
+  .error-boundary {
+    background: var(--background-color, #303030);
+
+    .error-card {
+      mat-card-header {
+        mat-card-title {
+          color: var(--text-primary, rgba(255, 255, 255, 0.87));
+        }
+
+        mat-card-subtitle {
+          color: var(--text-secondary, rgba(255, 255, 255, 0.6));
+        }
+      }
+
+      mat-card-content {
+        .error-description {
+          color: var(--text-secondary, rgba(255, 255, 255, 0.6));
+        }
+
+        .error-actions {
+          h3 {
+            color: var(--text-primary, rgba(255, 255, 255, 0.87));
+          }
+
+          ul li {
+            color: var(--text-primary, rgba(255, 255, 255, 0.87));
+          }
+        }
+
+        .error-details {
+          .mat-expansion-panel {
+            background: #424242;
+            border-color: #616161;
+          }
+
+          .stack-trace {
+            background: #212121;
+            border-color: #424242;
+
+            pre {
+              color: #e0e0e0;
+            }
+          }
+        }
+      }
+
+      mat-card-actions {
+        border-top-color: #616161;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 600px) {
+  .error-boundary {
+    .error-card {
+      .error-icon mat-icon {
+        font-size: 60px;
+        width: 60px;
+        height: 60px;
+      }
+
+      mat-card-header mat-card-title {
+        font-size: 22px;
+      }
+    }
+  }
+}
