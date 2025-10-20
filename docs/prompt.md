@@ -1,3 +1,0 @@
-The files in context describe an API used to dynamically generate text using placeholders to insert values. I would like to build an Angular application that can serve as a front-end to this API.
-
-We need to take some time to consider the design. Consider yourself a developer that needs to ratify a vague specification. Based on what you know, ask me questions about what remains unclear to you. Let's go one question at a time. Once you have everything you need from me in order to implement the Angular solution, Summarise it for me as a specification document. Once I approve it, we can continue with the Angular implementation.
