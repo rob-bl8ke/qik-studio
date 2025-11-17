@@ -1,0 +1,32 @@
+<mat-toolbar color="primary">
+  <span>Qik Studio</span>
+  
+  <span class="spacer"></span>
+  
+  <!-- Not logged in: Show login button -->
+  <button 
+    mat-button 
+    *ngIf="!(isLoggedIn$ | async)" 
+    (click)="onLogin()">
+    <mat-icon>login</mat-icon>
+    Login
+  </button>
+  
+  <!-- Logged in: Show user menu -->
+  <div *ngIf="isLoggedIn$ | async" class="user-menu">
+    <button mat-button [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>
+      {{ (currentUser$ | async)?.username }}
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <button mat-menu-item (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+        Logout
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>
+
+<div class="content">
+  <router-outlet></router-outlet>
+</div>
