@@ -156,6 +156,69 @@ describe('BundleEditorComponent', () => {
     });
   });
 
+  describe('onBundleChange', () => {
+    it('should update bundle when receiving changes from child components', () => {
+      const originalBundle = { ...mockBundle };
+      component.bundle = originalBundle;
+
+      const updatedBundle: Bundle = {
+        ...mockBundle,
+        name: 'Updated Bundle Name',
+        version: 2
+      };
+
+      component.onBundleChange(updatedBundle);
+
+      expect(component.bundle).toEqual(updatedBundle);
+      expect(component.bundle).not.toBe(originalBundle);
+    });
+
+    it('should handle bundle changes from OverviewTabComponent', () => {
+      component.bundle = { ...mockBundle };
+      
+      const updatedBundle: Bundle = {
+        ...mockBundle,
+        name: 'New Name',
+        description: 'New Description'
+      };
+
+      component.onBundleChange(updatedBundle);
+
+      expect(component.bundle?.name).toBe('New Name');
+      expect(component.bundle?.description).toBe('New Description');
+    });
+
+    it('should handle bundle changes from ScriptTabComponent', () => {
+      component.bundle = { ...mockBundle };
+      
+      const updatedScript = 'bmV3U2NyaXB0'; // Base64 encoded
+      const updatedBundle: Bundle = {
+        ...mockBundle,
+        qikScript: updatedScript
+      };
+
+      component.onBundleChange(updatedBundle);
+
+      expect(component.bundle?.qikScript).toBe(updatedScript);
+    });
+
+    it('should preserve other bundle properties during updates', () => {
+      component.bundle = { ...mockBundle };
+      const originalId = mockBundle.id;
+      const originalMetadata = mockBundle.metadata;
+
+      const updatedBundle: Bundle = {
+        ...mockBundle,
+        name: 'Changed Name'
+      };
+
+      component.onBundleChange(updatedBundle);
+
+      expect(component.bundle?.id).toBe(originalId);
+      expect(component.bundle?.metadata).toEqual(originalMetadata);
+    });
+  });
+
   describe('tab navigation', () => {
     it('should initialize with first tab selected', () => {
       expect(component.selectedTabIndex).toBe(0);

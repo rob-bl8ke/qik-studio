@@ -21,10 +21,11 @@
     </mat-tab>
 
     <mat-tab label="Script">
-      <div class="tab-content">
-        <p>Script tab - Phase 8</p>
-        <p>Qik script editor with syntax highlighting and widget extraction</p>
-      </div>
+      <app-script-tab *ngIf="bundle" 
+                      [bundle]="bundle"
+                      (bundleChange)="onBundleChange($event)"
+                      (changed)="markAsChanged()">
+      </app-script-tab>
     </mat-tab>
 
     <mat-tab label="Fragments">

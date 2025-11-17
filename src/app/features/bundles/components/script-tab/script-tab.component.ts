@@ -1,15 +1,15 @@
-import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
-
+import { Subscription } from 'rxjs';
 import { Bundle } from '../../../../shared/models/bundle.model';
-import { QikWidget } from '../../../../shared/models/qik-api.model';
 import { QikApiService } from '../../services/qik-api.service';
 import { encode, decode } from '../../../../shared/utils/base64.util';
 
@@ -18,57 +18,140 @@ import { encode, decode } from '../../../../shared/utils/base64.util';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
+    ReactiveFormsModule,
+    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatCardModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatChipsModule
   ],
   templateUrl: './script-tab.component.html',
   styleUrl: './script-tab.component.scss'
 })
-export class ScriptTabComponent implements OnInit {
+export class ScriptTabComponent implements OnChanges, OnDestroy {
   @Input() bundle!: Bundle;
   @Output() bundleChange = new EventEmitter<Bundle>();
   @Output() changed = new EventEmitter<void>();
 
-  private readonly qikApi = inject(QikApiService);
+  private fb = inject(FormBuilder);
+  private qikApiService = inject(QikApiService);
+  private subscription = new Subscription();
 
-  scriptText = '';
-  widgets: QikWidget[] = [];
-  isLoadingWidgets = false;
-  widgetError = '';
+  form!: FormGroup;
+  widgets: any[] = [];
+  extracting = false;
+  extractError: string | null = null;
 
   ngOnInit(): void {
-    this.scriptText = decode(this.bundle.qikScript);
+    this.initForm();
+    this.setupFormSubscription();
   }
 
-  onScriptChange(): void {
-    const encoded = encode(this.scriptText);
-    const updatedBundle: Bundle = {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['bundle'] && !changes['bundle'].firstChange) {
+      this.updateFormFromBundle();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
+
+  private initForm(): void {
+    let decodedScript = '';
+    try {
+      decodedScript = this.bundle.qikScript ? decode(this.bundle.qikScript) : '';
+    } catch (error) {
+      console.error('Error decoding script:', error);
+      decodedScript = '';
+    }
+
+    this.form = this.fb.group({
+      script: [decodedScript, [Validators.required, Validators.minLength(1)]]
+    });
+  }
+
+  private setupFormSubscription(): void {
+    this.subscription.add(
+      this.form.valueChanges.subscribe(() => {
+        if (this.form.valid) {
+          this.updateBundleFromForm();
+        }
+      })
+    );
+  }
+
+  private updateBundleFromForm(): void {
+    const scriptText = this.form.value.script || '';
+    const encodedScript = scriptText ? encode(scriptText) : '';
+    
+    const updated: Bundle = {
       ...this.bundle,
-      qikScript: encoded
+      qikScript: encodedScript
     };
-    this.bundleChange.emit(updatedBundle);
+    
+    this.bundleChange.emit(updated);
     this.changed.emit();
   }
 
-  onExtractWidgets(): void {
-    this.isLoadingWidgets = true;
-    this.widgetError = '';
+  private updateFormFromBundle(): void {
+    let decodedScript = '';
+    try {
+      decodedScript = this.bundle.qikScript ? decode(this.bundle.qikScript) : '';
+    } catch (error) {
+      console.error('Error decoding script:', error);
+      decodedScript = '';
+    }
+
+    this.form.patchValue({
+      script: decodedScript
+    }, { emitEvent: false });
+  }
+
+  extractWidgets(): void {
+    if (!this.form.valid) {
+      return;
+    }
+
+    const scriptText = this.form.value.script;
+    const encodedScript = encode(scriptText);
+
+    this.extracting = true;
+    this.extractError = null;
     this.widgets = [];
 
-    this.qikApi.getWidgets(this.bundle.qikScript).subscribe({
+    this.qikApiService.getWidgets(encodedScript).subscribe({
       next: (response) => {
+        this.extracting = false;
         this.widgets = response.widgets || [];
-        this.isLoadingWidgets = false;
+        if (this.widgets.length === 0) {
+          this.extractError = 'No widgets found in script';
+        }
       },
       error: (error) => {
-        this.widgetError = error.message || 'Failed to extract widgets';
-        this.isLoadingWidgets = false;
+        this.extracting = false;
+        this.extractError = error.message || 'Failed to extract widgets';
+        console.error('Widget extraction error:', error);
       }
     });
+  }
+
+  clearWidgets(): void {
+    this.widgets = [];
+    this.extractError = null;
+  }
+
+  getWidgetIcon(type: string): string {
+    const iconMap: Record<string, string> = {
+      'text': 'text_fields',
+      'number': 'numbers',
+      'date': 'calendar_today',
+      'checkbox': 'check_box',
+      'select': 'arrow_drop_down_circle',
+      'textarea': 'notes'
+    };
+    return iconMap[type] || 'input';
   }
 }

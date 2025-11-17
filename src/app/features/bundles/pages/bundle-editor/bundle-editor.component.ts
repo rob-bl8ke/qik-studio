@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { Bundle } from '../../../../shared/models/bundle.model';
 import { BundleStorageService } from '../../services/bundle-storage.service';
 import { OverviewTabComponent } from '../../components/overview-tab/overview-tab.component';
+import { ScriptTabComponent } from '../../components/script-tab/script-tab.component';
 
 @Component({
   selector: 'app-bundle-editor',
@@ -20,7 +21,8 @@ import { OverviewTabComponent } from '../../components/overview-tab/overview-tab
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    OverviewTabComponent
+    OverviewTabComponent,
+    ScriptTabComponent
   ],
   templateUrl: './bundle-editor.component.html',
   styleUrl: './bundle-editor.component.scss'

@@ -4,40 +4,46 @@
       <mat-card-title>Qik Script</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Script (decoded)</mat-label>
-        <textarea matInput [(ngModel)]="scriptText" 
-                  (ngModelChange)="onScriptChange()"
-                  rows="15"
-                  placeholder="@var1 => &quot;value&quot;;"></textarea>
-        <mat-hint>Script is stored as Base64. Edit the plain text here.</mat-hint>
-      </mat-form-field>
+      <form [formGroup]="form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Script (decoded)</mat-label>
+          <textarea matInput formControlName="script"
+                    rows="15"
+                    placeholder="&#64;var1 => &quot;value&quot;;"></textarea>
+          <mat-hint>Script is stored as Base64. Edit the plain text here.</mat-hint>
+          <mat-error *ngIf="form.get('script')?.hasError('required')">Script is required</mat-error>
+        </mat-form-field>
+      </form>
 
       <div class="script-actions">
         <button mat-raised-button color="primary" 
-                (click)="onExtractWidgets()"
-                [disabled]="isLoadingWidgets || !scriptText">
-          <mat-spinner *ngIf="isLoadingWidgets" diameter="20" class="button-spinner"></mat-spinner>
-          <span *ngIf="!isLoadingWidgets">Extract Widgets</span>
+                (click)="extractWidgets()"
+                [disabled]="extracting || form.invalid">
+          <mat-spinner *ngIf="extracting" diameter="20" class="button-spinner"></mat-spinner>
+          <span *ngIf="!extracting">Extract Widgets</span>
+        </button>
+        <button mat-button (click)="clearWidgets()" [disabled]="widgets.length === 0">
+          Clear Widgets
         </button>
       </div>
     </mat-card-content>
   </mat-card>
 
-  <mat-card *ngIf="widgets.length > 0 || widgetError" class="widgets-card">
+  <mat-card *ngIf="widgets.length > 0 || extractError" class="widgets-card">
     <mat-card-header>
       <mat-card-title>Extracted Widgets</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <div *ngIf="widgetError" class="error-message">
-        {{ widgetError }}
+      <div *ngIf="extractError" class="error-message">
+        {{ extractError }}
       </div>
 
-      <div *ngIf="widgets.length === 0 && !widgetError" class="info-message">
-        No widgets found in script. Add widget metadata like: <code>[title="Name", type="text"] @var => "";</code>
+      <div *ngIf="widgets.length === 0 && !extractError" class="info-message">
+        No widgets found in script. Add widget metadata like: <code>[title="Name", type="text"] &#64;var => "";</code>
       </div>
 
       <div *ngFor="let widget of widgets" class="widget-item">
+        <mat-icon class="widget-icon">{{ getWidgetIcon(widget.type) }}</mat-icon>
         <div class="widget-header">
           <strong>{{ widget.title || widget.variableName }}</strong>
           <mat-chip>{{ widget.type }}</mat-chip>
