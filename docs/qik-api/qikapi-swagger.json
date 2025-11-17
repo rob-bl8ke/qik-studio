@@ -1,0 +1,574 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Qik API",
+    "description": "REST API for the Qik template generation library. Qik provides powerful script-based template generation with support for variables, expressions, conditional logic, and text transformation functions.",
+    "contact": {
+      "name": "Qik on GitHub",
+      "url": "https://github.com/rob-bl8ke/Qik"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/Qik/interpret": {
+      "post": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Interprets a Qik script and returns all variable values",
+        "requestBody": {
+          "description": "The interpretation request containing the script",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterpretRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterpretRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterpretRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the interpretation results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterpretResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If the request is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qik/widgets": {
+      "post": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Extracts UI widgets from a Qik script",
+        "requestBody": {
+          "description": "The request containing the script",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetWidgetsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetWidgetsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetWidgetsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the extracted UI widgets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetWidgetsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If the request is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qik/evaluate": {
+      "post": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Evaluates a single expression with optional context variables",
+        "requestBody": {
+          "description": "The expression and context to evaluate",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateExpressionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateExpressionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateExpressionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the evaluation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateExpressionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If the request is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qik/functions": {
+      "get": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Gets information about all available Qik functions",
+        "responses": {
+          "200": {
+            "description": "Returns the list of available functions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FunctionInfoDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qik/generate": {
+      "post": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Generates documents using a Qik script, definition template, and fragment variables with configurable placeholder format",
+        "requestBody": {
+          "description": "The generation request containing script, definition, fragments, and placeholder format configuration",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the generated documents with Base64 encoded content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If the request is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qik/health": {
+      "get": {
+        "tags": [
+          "Qik"
+        ],
+        "summary": "Health check endpoint",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EvaluateExpressionRequest": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string",
+            "description": "The expression to evaluate (can include variables and functions)",
+            "nullable": true
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional context variables for the expression",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request model for evaluating a single expression"
+      },
+      "EvaluateExpressionResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "The result of the expression evaluation",
+            "nullable": true
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the evaluation was successful"
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Error message if evaluation failed",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response model for expression evaluation"
+      },
+      "FunctionInfoDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The function name",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of what the function does",
+            "nullable": true
+          },
+          "signature": {
+            "type": "string",
+            "description": "Function signature showing parameters",
+            "nullable": true
+          },
+          "example": {
+            "type": "string",
+            "description": "Example usage of the function",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "description": "Category of the function (e.g., \"Text Transformation\", \"Encoding\")",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Information about an available Qik function"
+      },
+      "GenerateRequest": {
+        "required": [
+          "documents",
+          "fragments",
+          "script"
+        ],
+        "type": "object",
+        "properties": {
+          "script": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Base64 encoded string of the Qik script"
+          },
+          "fragments": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Dictionary of fragments where values are Base64 encoded content"
+          },
+          "documents": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Dictionary of documents built from referenced fragment content"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Dictionary of Qik input variables and their values",
+            "nullable": true
+          },
+          "placeholderPrefix": {
+            "type": "string",
+            "description": "Prefix for placeholder variables (default: \"@{\")",
+            "nullable": true
+          },
+          "placeholderSuffix": {
+            "type": "string",
+            "description": "Suffix for placeholder variables (default: \"}\")",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request model for the generate endpoint"
+      },
+      "GenerateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the generation was successful"
+          },
+          "documents": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Dictionary of generated documents where key is the document name and value is the Base64 encoded content",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Error message if generation failed",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": { },
+            "description": "Additional metadata about the generation process",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response model for the generate endpoint"
+      },
+      "GetWidgetsRequest": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "The Qik script to extract UI widgets from",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request model for extracting UI widgets from a Qik script"
+      },
+      "GetWidgetsResponse": {
+        "type": "object",
+        "properties": {
+          "widgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UiWidgetDto"
+            },
+            "description": "List of UI widgets extracted from the script",
+            "nullable": true
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the extraction was successful"
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Error message if extraction failed",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response model containing extracted UI widgets"
+      },
+      "InterpretRequest": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "The Qik script to interpret",
+            "nullable": true
+          },
+          "variables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional variable values to set before interpretation",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request model for interpreting a Qik script"
+      },
+      "InterpretResponse": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Dictionary of all variable names and their resolved values",
+            "nullable": true
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of all symbol names (variables) in the script",
+            "nullable": true
+          },
+          "inputSymbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of input symbol names (variables with UI widgets)",
+            "nullable": true
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the interpretation was successful"
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Error message if interpretation failed",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response model containing interpretation results"
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "UiWidgetDto": {
+        "type": "object",
+        "properties": {
+          "variableName": {
+            "type": "string",
+            "description": "The variable name associated with this widget",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "The display title for the input field",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "description": "The input type (e.g., \"text\", \"number\", \"email\")",
+            "nullable": true
+          },
+          "defaultValue": {
+            "type": "string",
+            "description": "The default value for this widget",
+            "nullable": true
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text to display in the input field",
+            "nullable": true
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Indicates whether this field is required",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of options for select/dropdown widgets",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Represents a UI widget extracted from a Qik script"
+      }
+    }
+  }
+}
