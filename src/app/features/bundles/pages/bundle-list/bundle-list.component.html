@@ -1,0 +1,85 @@
+<div class="bundle-list-container">
+  <mat-toolbar color="primary" class="list-toolbar">
+    <span>Document Bundles</span>
+    <span class="toolbar-spacer"></span>
+    <button mat-raised-button (click)="onCreate()">
+      <mat-icon>add</mat-icon>
+      New Bundle
+    </button>
+    <button mat-raised-button (click)="onImport()">
+      <mat-icon>upload</mat-icon>
+      Import
+    </button>
+    <button mat-raised-button (click)="onExportAll()">
+      <mat-icon>download</mat-icon>
+      Export All
+    </button>
+  </mat-toolbar>
+
+  <mat-card class="bundles-card">
+    <mat-card-content>
+      <table mat-table [dataSource]="(bundles$ | async) || []" class="bundles-table">
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let bundle">{{ bundle.name }}</td>
+        </ng-container>
+
+        <!-- Version Column -->
+        <ng-container matColumnDef="version">
+          <th mat-header-cell *matHeaderCellDef>Version</th>
+          <td mat-cell *matCellDef="let bundle">{{ bundle.version }}</td>
+        </ng-container>
+
+        <!-- Fragments Column -->
+        <ng-container matColumnDef="fragments">
+          <th mat-header-cell *matHeaderCellDef>Fragments</th>
+          <td mat-cell *matCellDef="let bundle">{{ bundle.fragments.length }}</td>
+        </ng-container>
+
+        <!-- Documents Column -->
+        <ng-container matColumnDef="documents">
+          <th mat-header-cell *matHeaderCellDef>Documents</th>
+          <td mat-cell *matCellDef="let bundle">{{ bundle.documents.length }}</td>
+        </ng-container>
+
+        <!-- Last Modified Column -->
+        <ng-container matColumnDef="lastModified">
+          <th mat-header-cell *matHeaderCellDef>Last Modified</th>
+          <td mat-cell *matCellDef="let bundle">{{ formatDate(bundle.metadata.updatedAt) }}</td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let bundle">
+            <button mat-icon-button (click)="onEdit(bundle)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onExport(bundle)" matTooltip="Export">
+              <mat-icon>download</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onDelete(bundle)" matTooltip="Delete" color="warn">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+            class="bundle-row"
+            (click)="onEdit(row)"></tr>
+      </table>
+
+      <div *ngIf="(bundles$ | async)?.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">folder_open</mat-icon>
+        <h2>No bundles yet</h2>
+        <p>Create your first bundle to get started</p>
+        <button mat-raised-button color="primary" (click)="onCreate()">
+          <mat-icon>add</mat-icon>
+          Create Bundle
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

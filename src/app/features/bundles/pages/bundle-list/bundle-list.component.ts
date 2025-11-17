@@ -1,24 +1,127 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatCardModule } from '@angular/material/card';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Observable } from 'rxjs';
 
-/**
- * Bundle list page - placeholder for Phase 6
- */
+import { Bundle } from '../../../../shared/models/bundle.model';
+import { BundleStorageService } from '../../services/bundle-storage.service';
+import { BundleFactoryService } from '../../services/bundle-factory.service';
+
 @Component({
   selector: 'app-bundle-list',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="bundle-list-container">
-      <h1>Bundle List</h1>
-      <p>Bundle list will be implemented in Phase 6</p>
-    </div>
-  `,
-  styles: [`
-    .bundle-list-container {
-      padding: 24px;
-    }
-  `]
+  imports: [
+    CommonModule,
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatToolbarModule,
+    MatCardModule,
+    MatTooltipModule
+  ],
+  templateUrl: './bundle-list.component.html',
+  styleUrl: './bundle-list.component.scss'
 })
-export class BundleListComponent {
+export class BundleListComponent implements OnInit {
+  private readonly storage = inject(BundleStorageService);
+  private readonly factory = inject(BundleFactoryService);
+  private readonly router = inject(Router);
+
+  bundles$!: Observable<Bundle[]>;
+  displayedColumns: string[] = ['name', 'version', 'fragments', 'documents', 'lastModified', 'actions'];
+
+  ngOnInit(): void {
+    this.bundles$ = this.storage.bundles$;
+  }
+
+  onCreate(): void {
+    const newBundle = this.factory.createNew('New Bundle');
+    this.storage.save(newBundle);
+    this.router.navigate(['/bundles/edit', newBundle.id]);
+  }
+
+  onEdit(bundle: Bundle): void {
+    this.router.navigate(['/bundles/edit', bundle.id]);
+  }
+
+  onDelete(bundle: Bundle): void {
+    if (confirm(`Are you sure you want to delete bundle "${bundle.name}"?`)) {
+      this.storage.delete(bundle.id);
+    }
+  }
+
+  onExport(bundle: Bundle): void {
+    const json = JSON.stringify(bundle, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${bundle.name.replace(/\s+/g, '-')}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  onExportAll(): void {
+    const bundles = this.storage.getAll();
+    const json = JSON.stringify(bundles, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'qik-bundles-export.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  onImport(): void {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (event: Event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const content = e.target?.result as string;
+            const parsed = JSON.parse(content);
+            
+            // Handle both single bundle and array of bundles
+            const bundles = Array.isArray(parsed) ? parsed : [parsed];
+            
+            bundles.forEach((bundle: Bundle) => {
+              // Generate new ID to avoid conflicts
+              const imported = {
+                ...bundle,
+                id: crypto.randomUUID(),
+                metadata: {
+                  ...bundle.metadata,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString()
+                }
+              };
+              this.storage.save(imported);
+            });
+            
+            alert(`Successfully imported ${bundles.length} bundle(s)`);
+          } catch (error) {
+            alert('Failed to import bundle: Invalid JSON file');
+            console.error('Import error:', error);
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+    input.click();
+  }
+
+  formatDate(date: string): string {
+    return new Date(date).toLocaleDateString();
+  }
 }
