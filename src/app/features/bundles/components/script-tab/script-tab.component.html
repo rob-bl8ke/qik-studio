@@ -1,0 +1,56 @@
+<div class="script-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Qik Script</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Script (decoded)</mat-label>
+        <textarea matInput [(ngModel)]="scriptText" 
+                  (ngModelChange)="onScriptChange()"
+                  rows="15"
+                  placeholder="@var1 => &quot;value&quot;;"></textarea>
+        <mat-hint>Script is stored as Base64. Edit the plain text here.</mat-hint>
+      </mat-form-field>
+
+      <div class="script-actions">
+        <button mat-raised-button color="primary" 
+                (click)="onExtractWidgets()"
+                [disabled]="isLoadingWidgets || !scriptText">
+          <mat-spinner *ngIf="isLoadingWidgets" diameter="20" class="button-spinner"></mat-spinner>
+          <span *ngIf="!isLoadingWidgets">Extract Widgets</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card *ngIf="widgets.length > 0 || widgetError" class="widgets-card">
+    <mat-card-header>
+      <mat-card-title>Extracted Widgets</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="widgetError" class="error-message">
+        {{ widgetError }}
+      </div>
+
+      <div *ngIf="widgets.length === 0 && !widgetError" class="info-message">
+        No widgets found in script. Add widget metadata like: <code>[title="Name", type="text"] @var => "";</code>
+      </div>
+
+      <div *ngFor="let widget of widgets" class="widget-item">
+        <div class="widget-header">
+          <strong>{{ widget.title || widget.variableName }}</strong>
+          <mat-chip>{{ widget.type }}</mat-chip>
+        </div>
+        <div class="widget-details">
+          <div><strong>Variable:</strong> {{ widget.variableName }}</div>
+          <div *ngIf="widget.defaultValue"><strong>Default:</strong> {{ widget.defaultValue }}</div>
+          <div *ngIf="widget.placeholder"><strong>Placeholder:</strong> {{ widget.placeholder }}</div>
+          <div *ngIf="widget.options && widget.options.length > 0">
+            <strong>Options:</strong> {{ widget.options.join(', ') }}
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -9,6 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
 
 import { Bundle } from '../../../../shared/models/bundle.model';
 import { BundleStorageService } from '../../services/bundle-storage.service';
+import { OverviewTabComponent } from '../../components/overview-tab/overview-tab.component';
 
 @Component({
   selector: 'app-bundle-editor',
@@ -18,7 +19,8 @@ import { BundleStorageService } from '../../services/bundle-storage.service';
     MatTabsModule,
     MatToolbarModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    OverviewTabComponent
   ],
   templateUrl: './bundle-editor.component.html',
   styleUrl: './bundle-editor.component.scss'
@@ -83,5 +85,10 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
 
   markAsChanged(): void {
     this.hasUnsavedChanges = true;
+  }
+
+  onBundleChange(updatedBundle: Bundle): void {
+    this.bundle = updatedBundle;
+    this.markAsChanged();
   }
 }

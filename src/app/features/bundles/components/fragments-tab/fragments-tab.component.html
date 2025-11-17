@@ -1,0 +1,52 @@
+<div class="fragments-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Fragments</mat-card-title>
+      <div class="header-spacer"></div>
+      <button mat-raised-button color="primary" (click)="onAddFragment()">
+        <mat-icon>add</mat-icon>
+        Add Fragment
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="bundle.fragments" *ngIf="bundle.fragments.length > 0">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let fragment">{{ fragment.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let fragment">{{ fragment.description || '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="preview">
+          <th mat-header-cell *matHeaderCellDef>Content Preview</th>
+          <td mat-cell *matCellDef="let fragment" class="preview-cell">
+            {{ getPreview(fragment.content) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let fragment">
+            <button mat-icon-button (click)="onEditFragment(fragment)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onDeleteFragment(fragment)" color="warn">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <div *ngIf="bundle.fragments.length === 0" class="empty-state">
+        <mat-icon>note_add</mat-icon>
+        <p>No fragments yet. Add your first reusable content fragment.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

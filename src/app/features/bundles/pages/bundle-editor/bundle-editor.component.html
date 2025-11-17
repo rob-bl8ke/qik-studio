@@ -13,10 +13,11 @@
 
   <mat-tab-group [(selectedIndex)]="selectedTabIndex" class="editor-tabs">
     <mat-tab label="Overview">
-      <div class="tab-content">
-        <p>Overview tab - Phase 8</p>
-        <p>Bundle metadata: name, description, version, placeholder configuration</p>
-      </div>
+      <app-overview-tab *ngIf="bundle" 
+                        [bundle]="bundle"
+                        (bundleChange)="onBundleChange($event)"
+                        (changed)="markAsChanged()">
+      </app-overview-tab>
     </mat-tab>
 
     <mat-tab label="Script">
