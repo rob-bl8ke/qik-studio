@@ -2,7 +2,7 @@
 
 You are an expert Angular architect and developer. Use the following specification and the in-context QikAPI documentation to implement the application.
 
-The solution in this workspace already has a working boilerplate Angular solution.
+The solution in this workspace already has a working boilerplate Angular solution. I want you to supply me with an implementation plan based on the information I provide you and the reference documentation included. The increments should be small enough to be implemented in small steps without getting tied down to too much complexity. The increments should be easily evaluated and should be backed up by Jasmine unit tests. Once you have understood the specification, supply me with an implementation plan.
 
 ---
 
@@ -16,8 +16,8 @@ The solution in this workspace already has a working boilerplate Angular solutio
 
 * Two documents will be provided in context for you to reference during implementation:
 
-  1. **QikAPI Swagger/OpenAPI spec**
-  2. **QikAPI Getting Started Guide**
+  1. **QikAPI Swagger/OpenAPI spec** (`qikapi-swagger.json`)
+  2. **QikAPI Getting Started Guide** (`qikapi-getting-started.md`)
 * **Requirement:** Use those docs as the **source of truth** for request/response shapes and any additional capabilities.
 
 ---
