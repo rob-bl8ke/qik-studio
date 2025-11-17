@@ -1,0 +1,55 @@
+<div class="bundle-editor-container" *ngIf="bundle">
+  <mat-toolbar color="primary" class="editor-toolbar">
+    <button mat-icon-button (click)="onBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="bundle-name">{{ bundle.name }}</span>
+    <span class="toolbar-spacer"></span>
+    <button mat-raised-button (click)="onSave()" [disabled]="!hasUnsavedChanges">
+      <mat-icon>save</mat-icon>
+      Save
+    </button>
+  </mat-toolbar>
+
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" class="editor-tabs">
+    <mat-tab label="Overview">
+      <div class="tab-content">
+        <p>Overview tab - Phase 8</p>
+        <p>Bundle metadata: name, description, version, placeholder configuration</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Script">
+      <div class="tab-content">
+        <p>Script tab - Phase 8</p>
+        <p>Qik script editor with syntax highlighting and widget extraction</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Fragments">
+      <div class="tab-content">
+        <p>Fragments tab - Phase 8</p>
+        <p>Fragment list with add/edit/delete operations</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Documents">
+      <div class="tab-content">
+        <p>Documents tab - Phase 8</p>
+        <p>Document definitions with fragment selection and ordering</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Generate & Preview">
+      <div class="tab-content">
+        <p>Generate & Preview tab - Phase 8</p>
+        <p>Widget inputs, document generation, markdown preview</p>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<div class="not-found" *ngIf="!bundle">
+  <h2>Bundle not found</h2>
+  <p>Redirecting to bundle list...</p>
+</div>

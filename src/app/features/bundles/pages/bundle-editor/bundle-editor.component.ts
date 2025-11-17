@@ -1,24 +1,87 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Subject, takeUntil } from 'rxjs';
 
-/**
- * Bundle editor page - placeholder for Phase 7-8
- */
+import { Bundle } from '../../../../shared/models/bundle.model';
+import { BundleStorageService } from '../../services/bundle-storage.service';
+
 @Component({
   selector: 'app-bundle-editor',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="bundle-editor-container">
-      <h1>Bundle Editor</h1>
-      <p>Bundle editor will be implemented in Phases 7-8</p>
-    </div>
-  `,
-  styles: [`
-    .bundle-editor-container {
-      padding: 24px;
-    }
-  `]
+  imports: [
+    CommonModule,
+    MatTabsModule,
+    MatToolbarModule,
+    MatButtonModule,
+    MatIconModule
+  ],
+  templateUrl: './bundle-editor.component.html',
+  styleUrl: './bundle-editor.component.scss'
 })
-export class BundleEditorComponent {
+export class BundleEditorComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly storage = inject(BundleStorageService);
+  private readonly destroy$ = new Subject<void>();
+
+  bundle: Bundle | undefined;
+  selectedTabIndex = 0;
+  hasUnsavedChanges = false;
+
+  ngOnInit(): void {
+    this.route.params
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        const bundleId = params['id'];
+        this.loadBundle(bundleId);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private loadBundle(id: string): void {
+    this.bundle = this.storage.getById(id);
+    if (!this.bundle) {
+      alert('Bundle not found');
+      this.router.navigate(['/bundles']);
+    }
+  }
+
+  onSave(): void {
+    if (!this.bundle) return;
+
+    // Update metadata timestamps
+    this.bundle = {
+      ...this.bundle,
+      metadata: {
+        ...this.bundle.metadata,
+        updatedAt: new Date().toISOString()
+      }
+    };
+
+    this.storage.save(this.bundle);
+    this.hasUnsavedChanges = false;
+  }
+
+  onBack(): void {
+    if (this.hasUnsavedChanges) {
+      if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
+        this.router.navigate(['/bundles']);
+      }
+    } else {
+      this.router.navigate(['/bundles']);
+    }
+  }
+
+  markAsChanged(): void {
+    this.hasUnsavedChanges = true;
+  }
 }

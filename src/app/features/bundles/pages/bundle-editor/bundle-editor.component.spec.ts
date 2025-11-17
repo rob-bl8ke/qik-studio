@@ -1,0 +1,182 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of, Subject } from 'rxjs';
+
+import { BundleEditorComponent } from './bundle-editor.component';
+import { BundleStorageService } from '../../services/bundle-storage.service';
+import { Bundle } from '../../../../shared/models/bundle.model';
+
+describe('BundleEditorComponent', () => {
+  let component: BundleEditorComponent;
+  let fixture: ComponentFixture<BundleEditorComponent>;
+  let mockStorage: jasmine.SpyObj<BundleStorageService>;
+  let mockRouter: jasmine.SpyObj<Router>;
+  let routeParamsSubject: Subject<any>;
+
+  const mockBundle: Bundle = {
+    id: 'bundle-1',
+    name: 'Test Bundle',
+    version: 1,
+    qikScript: 'QHRlc3QgPT4gInZhbHVlIjs=',
+    placeholderPrefix: '@{',
+    placeholderSuffix: '}',
+    fragments: [],
+    documents: [],
+    metadata: {
+      createdAt: '2025-01-01T00:00:00Z',
+      updatedAt: '2025-01-01T00:00:00Z'
+    }
+  };
+
+  beforeEach(async () => {
+    routeParamsSubject = new Subject();
+    mockStorage = jasmine.createSpyObj('BundleStorageService', ['getById', 'save']);
+    mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+
+    await TestBed.configureTestingModule({
+      imports: [BundleEditorComponent],
+      providers: [
+        { provide: BundleStorageService, useValue: mockStorage },
+        { provide: Router, useValue: mockRouter },
+        {
+          provide: ActivatedRoute,
+          useValue: { params: routeParamsSubject.asObservable() }
+        }
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(BundleEditorComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should load bundle from route parameter', () => {
+      mockStorage.getById.and.returnValue(mockBundle);
+
+      fixture.detectChanges(); // Trigger ngOnInit
+      routeParamsSubject.next({ id: 'bundle-1' });
+
+      expect(mockStorage.getById).toHaveBeenCalledWith('bundle-1');
+      expect(component.bundle).toEqual(mockBundle);
+    });
+
+    it('should redirect to list when bundle not found', () => {
+      mockStorage.getById.and.returnValue(undefined);
+      spyOn(window, 'alert');
+
+      fixture.detectChanges();
+      routeParamsSubject.next({ id: 'invalid-id' });
+
+      expect(window.alert).toHaveBeenCalledWith('Bundle not found');
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
+    });
+  });
+
+  describe('onSave', () => {
+    beforeEach(() => {
+      component.bundle = { ...mockBundle };
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date('2025-11-17T12:00:00Z'));
+    });
+
+    afterEach(() => {
+      jasmine.clock().uninstall();
+    });
+
+    it('should save bundle with updated timestamp', () => {
+      component.hasUnsavedChanges = true;
+
+      component.onSave();
+
+      expect(mockStorage.save).toHaveBeenCalled();
+      const savedBundle = mockStorage.save.calls.mostRecent().args[0];
+      expect(savedBundle.metadata.updatedAt).toBe('2025-11-17T12:00:00.000Z');
+      expect(component.hasUnsavedChanges).toBe(false);
+    });
+
+    it('should not save when bundle is null', () => {
+      component.bundle = undefined;
+
+      component.onSave();
+
+      expect(mockStorage.save).not.toHaveBeenCalled();
+    });
+
+    it('should preserve createdAt timestamp', () => {
+      const originalCreatedAt = mockBundle.metadata.createdAt;
+      component.hasUnsavedChanges = true;
+
+      component.onSave();
+
+      const savedBundle = mockStorage.save.calls.mostRecent().args[0];
+      expect(savedBundle.metadata.createdAt).toBe(originalCreatedAt);
+    });
+  });
+
+  describe('onBack', () => {
+    it('should navigate back when no unsaved changes', () => {
+      component.hasUnsavedChanges = false;
+
+      component.onBack();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
+    });
+
+    it('should prompt and navigate when confirmed with unsaved changes', () => {
+      component.hasUnsavedChanges = true;
+      spyOn(window, 'confirm').and.returnValue(true);
+
+      component.onBack();
+
+      expect(window.confirm).toHaveBeenCalledWith('You have unsaved changes. Are you sure you want to leave?');
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
+    });
+
+    it('should not navigate when cancelled with unsaved changes', () => {
+      component.hasUnsavedChanges = true;
+      spyOn(window, 'confirm').and.returnValue(false);
+
+      component.onBack();
+
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('markAsChanged', () => {
+    it('should set hasUnsavedChanges to true', () => {
+      component.hasUnsavedChanges = false;
+
+      component.markAsChanged();
+
+      expect(component.hasUnsavedChanges).toBe(true);
+    });
+  });
+
+  describe('tab navigation', () => {
+    it('should initialize with first tab selected', () => {
+      expect(component.selectedTabIndex).toBe(0);
+    });
+
+    it('should allow changing selected tab', () => {
+      component.selectedTabIndex = 2;
+
+      expect(component.selectedTabIndex).toBe(2);
+    });
+  });
+
+  describe('component cleanup', () => {
+    it('should unsubscribe on destroy', () => {
+      const destroySpy = spyOn(component['destroy$'], 'next');
+      const completeSpy = spyOn(component['destroy$'], 'complete');
+
+      component.ngOnDestroy();
+
+      expect(destroySpy).toHaveBeenCalled();
+      expect(completeSpy).toHaveBeenCalled();
+    });
+  });
+});
