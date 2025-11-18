@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, BehaviorSubject } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { BundleListComponent } from './bundle-list.component';
 import { BundleStorageService } from '../../services/bundle-storage.service';
 import { BundleFactoryService } from '../../services/bundle-factory.service';
 import { Bundle } from '../../../../shared/models/bundle.model';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 describe('BundleListComponent', () => {
   let component: BundleListComponent;
@@ -13,6 +14,7 @@ describe('BundleListComponent', () => {
   let mockStorage: jasmine.SpyObj<BundleStorageService>;
   let mockFactory: jasmine.SpyObj<BundleFactoryService>;
   let mockRouter: jasmine.SpyObj<Router>;
+  let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
   let bundlesSubject: BehaviorSubject<Bundle[]>;
 
   const mockBundle: Bundle = {
@@ -92,22 +94,29 @@ describe('BundleListComponent', () => {
   });
 
   describe('onDelete', () => {
-    it('should delete bundle when confirmed', () => {
-      spyOn(window, 'confirm').and.returnValue(true);
-
-      component.onDelete(mockBundle);
-
-      expect(window.confirm).toHaveBeenCalledWith('Are you sure you want to delete bundle "Test Bundle"?');
-      expect(mockStorage.delete).toHaveBeenCalledWith('bundle-1');
+    beforeEach(() => {
+      confirmDialogService = jasmine.createSpyObj('ConfirmDialogService', ['confirmDelete']);
+      (component as any).confirmDialog = confirmDialogService;
     });
 
-    it('should not delete bundle when cancelled', () => {
-      spyOn(window, 'confirm').and.returnValue(false);
+    it('should delete bundle when confirmed', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       component.onDelete(mockBundle);
+      tick();
+
+      expect(confirmDialogService.confirmDelete).toHaveBeenCalledWith('Test Bundle', 'bundle');
+      expect(mockStorage.delete).toHaveBeenCalledWith('bundle-1');
+    }));
+
+    it('should not delete bundle when cancelled', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(false));
+
+      component.onDelete(mockBundle);
+      tick();
 
       expect(mockStorage.delete).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('onExport', () => {

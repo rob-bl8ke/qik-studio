@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { Bundle, Fragment } from '../../../../shared/models/bundle.model';
 import { FragmentDialogComponent } from '../fragment-dialog/fragment-dialog.component';
 import { decode } from '../../../../shared/utils/base64.util';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-fragments-tab',
@@ -30,6 +31,8 @@ export class FragmentsTabComponent {
   @Output() changed = new EventEmitter<void>();
 
   displayedColumns: string[] = ['name', 'description', 'preview', 'actions'];
+
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   constructor(private dialog: MatDialog) {}
 
@@ -72,14 +75,16 @@ export class FragmentsTabComponent {
   }
 
   onDeleteFragment(fragment: Fragment): void {
-    if (confirm(`Delete fragment "${fragment.name}"?`)) {
-      const updatedBundle: Bundle = {
-        ...this.bundle,
-        fragments: this.bundle.fragments.filter(f => f.id !== fragment.id)
-      };
-      this.bundleChange.emit(updatedBundle);
-      this.changed.emit();
-    }
+    this.confirmDialog.confirmDelete(fragment.name, 'fragment').subscribe(confirmed => {
+      if (confirmed) {
+        const updatedBundle: Bundle = {
+          ...this.bundle,
+          fragments: this.bundle.fragments.filter(f => f.id !== fragment.id)
+        };
+        this.bundleChange.emit(updatedBundle);
+        this.changed.emit();
+      }
+    });
   }
 
   getPreview(content: string): string {

@@ -12,6 +12,7 @@ import { Observable } from 'rxjs';
 import { Bundle } from '../../../../shared/models/bundle.model';
 import { BundleStorageService } from '../../services/bundle-storage.service';
 import { BundleFactoryService } from '../../services/bundle-factory.service';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-bundle-list',
@@ -32,6 +33,7 @@ export class BundleListComponent implements OnInit {
   private readonly storage = inject(BundleStorageService);
   private readonly factory = inject(BundleFactoryService);
   private readonly router = inject(Router);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   bundles$!: Observable<Bundle[]>;
   displayedColumns: string[] = ['name', 'version', 'fragments', 'documents', 'lastModified', 'actions'];
@@ -51,9 +53,11 @@ export class BundleListComponent implements OnInit {
   }
 
   onDelete(bundle: Bundle): void {
-    if (confirm(`Are you sure you want to delete bundle "${bundle.name}"?`)) {
-      this.storage.delete(bundle.id);
-    }
+    this.confirmDialog.confirmDelete(bundle.name, 'bundle').subscribe(confirmed => {
+      if (confirmed) {
+        this.storage.delete(bundle.id);
+      }
+    });
   }
 
   onExport(bundle: Bundle): void {

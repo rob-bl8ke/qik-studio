@@ -6,10 +6,12 @@ import { of } from 'rxjs';
 import { DocumentsTabComponent } from './documents-tab.component';
 import { DocumentDialogComponent } from '../document-dialog/document-dialog.component';
 import { Bundle, DocumentDefinition, Fragment } from '../../../../shared/models/bundle.model';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 describe('DocumentsTabComponent', () => {
   let component: DocumentsTabComponent;
   let fixture: ComponentFixture<DocumentsTabComponent>;
+  let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
 
   const mockFragments: Fragment[] = [
     {
@@ -341,16 +343,22 @@ describe('DocumentsTabComponent', () => {
   });
 
   describe('onDeleteDocument', () => {
-    it('should show confirmation dialog with document name', () => {
-      spyOn(window, 'confirm').and.returnValue(false);
-
-      component.onDeleteDocument(mockDocuments[0]);
-
-      expect(window.confirm).toHaveBeenCalledWith('Delete document "README"?');
+    beforeEach(() => {
+      confirmDialogService = jasmine.createSpyObj('ConfirmDialogService', ['confirmDelete']);
+      (component as any).confirmDialog = confirmDialogService;
     });
 
-    it('should remove document from bundle when confirmed', () => {
-      spyOn(window, 'confirm').and.returnValue(true);
+    it('should show confirmation dialog with document name', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(false));
+
+      component.onDeleteDocument(mockDocuments[0]);
+      tick();
+
+      expect(confirmDialogService.confirmDelete).toHaveBeenCalledWith('README', 'document');
+    }));
+
+    it('should remove document from bundle when confirmed', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       let emittedBundle: Bundle | null = null;
       component.bundleChange.subscribe((updated: Bundle) => {
@@ -358,14 +366,15 @@ describe('DocumentsTabComponent', () => {
       });
 
       component.onDeleteDocument(mockDocuments[0]);
+      tick();
 
       expect(emittedBundle).toBeTruthy();
       expect(emittedBundle!.documents.length).toBe(1);
       expect(emittedBundle!.documents[0].id).toBe('doc-2');
-    });
+    }));
 
-    it('should emit changed event when document deleted', () => {
-      spyOn(window, 'confirm').and.returnValue(true);
+    it('should emit changed event when document deleted', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       let changedEmitted = false;
       component.changed.subscribe(() => {
@@ -373,21 +382,23 @@ describe('DocumentsTabComponent', () => {
       });
 
       component.onDeleteDocument(mockDocuments[0]);
+      tick();
 
       expect(changedEmitted).toBe(true);
-    });
+    }));
 
-    it('should not remove document when cancelled', () => {
-      spyOn(window, 'confirm').and.returnValue(false);
+    it('should not remove document when cancelled', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(false));
       spyOn(component.bundleChange, 'emit');
 
       component.onDeleteDocument(mockDocuments[0]);
+      tick();
 
       expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should preserve other documents when one is deleted', () => {
-      spyOn(window, 'confirm').and.returnValue(true);
+    it('should preserve other documents when one is deleted', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       let emittedBundle: Bundle | null = null;
       component.bundleChange.subscribe((updated: Bundle) => {
@@ -395,12 +406,13 @@ describe('DocumentsTabComponent', () => {
       });
 
       component.onDeleteDocument(mockDocuments[1]);
+      tick();
 
       expect(emittedBundle).toBeTruthy();
       expect(emittedBundle!.documents.length).toBe(1);
       expect(emittedBundle!.documents[0].id).toBe('doc-1');
       expect(emittedBundle!.documents[0].name).toBe('README');
-    });
+    }));
   });
 
   describe('getFragmentCount', () => {

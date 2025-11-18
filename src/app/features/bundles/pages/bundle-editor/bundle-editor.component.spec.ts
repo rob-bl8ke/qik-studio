@@ -1,16 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
 
 import { BundleEditorComponent } from './bundle-editor.component';
 import { BundleStorageService } from '../../services/bundle-storage.service';
 import { Bundle } from '../../../../shared/models/bundle.model';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 describe('BundleEditorComponent', () => {
   let component: BundleEditorComponent;
   let fixture: ComponentFixture<BundleEditorComponent>;
   let mockStorage: jasmine.SpyObj<BundleStorageService>;
   let mockRouter: jasmine.SpyObj<Router>;
+  let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
   let routeParamsSubject: Subject<any>;
 
   const mockBundle: Bundle = {
@@ -118,6 +120,11 @@ describe('BundleEditorComponent', () => {
   });
 
   describe('onBack', () => {
+    beforeEach(() => {
+      confirmDialogService = jasmine.createSpyObj('ConfirmDialogService', ['confirmUnsavedChanges']);
+      (component as any).confirmDialog = confirmDialogService;
+    });
+
     it('should navigate back when no unsaved changes', () => {
       component.hasUnsavedChanges = false;
 
@@ -126,24 +133,26 @@ describe('BundleEditorComponent', () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
     });
 
-    it('should prompt and navigate when confirmed with unsaved changes', () => {
+    it('should prompt and navigate when confirmed with unsaved changes', fakeAsync(() => {
       component.hasUnsavedChanges = true;
-      spyOn(window, 'confirm').and.returnValue(true);
+      confirmDialogService.confirmUnsavedChanges.and.returnValue(of(true));
 
       component.onBack();
+      tick();
 
-      expect(window.confirm).toHaveBeenCalledWith('You have unsaved changes. Are you sure you want to leave?');
+      expect(confirmDialogService.confirmUnsavedChanges).toHaveBeenCalled();
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
-    });
+    }));
 
-    it('should not navigate when cancelled with unsaved changes', () => {
+    it('should not navigate when cancelled with unsaved changes', fakeAsync(() => {
       component.hasUnsavedChanges = true;
-      spyOn(window, 'confirm').and.returnValue(false);
+      confirmDialogService.confirmUnsavedChanges.and.returnValue(of(false));
 
       component.onBack();
+      tick();
 
       expect(mockRouter.navigate).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('markAsChanged', () => {

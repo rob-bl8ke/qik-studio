@@ -7,11 +7,13 @@ import { FragmentsTabComponent } from './fragments-tab.component';
 import { FragmentDialogComponent } from '../fragment-dialog/fragment-dialog.component';
 import { Bundle, Fragment } from '../../../../shared/models/bundle.model';
 import { encode } from '../../../../shared/utils/base64.util';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 describe('FragmentsTabComponent', () => {
   let component: FragmentsTabComponent;
   let fixture: ComponentFixture<FragmentsTabComponent>;
   let dialog: MatDialog;
+  let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
 
   const mockFragments: Fragment[] = [
     {
@@ -319,19 +321,20 @@ describe('FragmentsTabComponent', () => {
 
   describe('onDeleteFragment', () => {
     beforeEach(() => {
-      spyOn(window, 'confirm');
+      confirmDialogService = jasmine.createSpyObj('ConfirmDialogService', ['confirmDelete']);
+      (component as any).confirmDialog = confirmDialogService;
     });
 
     it('should show confirmation dialog with fragment name', () => {
-      (window.confirm as jasmine.Spy).and.returnValue(false);
+      confirmDialogService.confirmDelete.and.returnValue(of(false));
 
       component.onDeleteFragment(mockFragments[0]);
 
-      expect(window.confirm).toHaveBeenCalledWith('Delete fragment "Header"?');
+      expect(confirmDialogService.confirmDelete).toHaveBeenCalledWith('Header', 'fragment');
     });
 
     it('should remove fragment when confirmed', (done) => {
-      (window.confirm as jasmine.Spy).and.returnValue(true);
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       component.bundleChange.subscribe((updated: Bundle) => {
         expect(updated.fragments.length).toBe(1);
@@ -343,7 +346,7 @@ describe('FragmentsTabComponent', () => {
     });
 
     it('should emit changed event when fragment deleted', fakeAsync(() => {
-      (window.confirm as jasmine.Spy).and.returnValue(true);
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       let changedEmitted = false;
       component.changed.subscribe(() => {
@@ -356,17 +359,18 @@ describe('FragmentsTabComponent', () => {
       expect(changedEmitted).toBe(true);
     }));
 
-    it('should not delete when cancelled', () => {
-      (window.confirm as jasmine.Spy).and.returnValue(false);
+    it('should not delete when cancelled', fakeAsync(() => {
+      confirmDialogService.confirmDelete.and.returnValue(of(false));
       spyOn(component.bundleChange, 'emit');
 
       component.onDeleteFragment(mockFragments[0]);
+      tick();
 
       expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    });
+    }));
 
     it('should preserve other fragments when deleting one', (done) => {
-      (window.confirm as jasmine.Spy).and.returnValue(true);
+      confirmDialogService.confirmDelete.and.returnValue(of(true));
 
       component.bundleChange.subscribe((updated: Bundle) => {
         expect(updated.fragments.length).toBe(1);

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 
 import { Bundle, DocumentDefinition } from '../../../../shared/models/bundle.model';
 import { DocumentDialogComponent } from '../document-dialog/document-dialog.component';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-documents-tab',
@@ -29,6 +30,8 @@ export class DocumentsTabComponent {
   @Output() changed = new EventEmitter<void>();
 
   displayedColumns: string[] = ['name', 'outputPath', 'fragmentCount', 'actions'];
+
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   constructor(private dialog: MatDialog) {}
 
@@ -77,14 +80,16 @@ export class DocumentsTabComponent {
   }
 
   onDeleteDocument(document: DocumentDefinition): void {
-    if (confirm(`Delete document "${document.name}"?`)) {
-      const updatedBundle: Bundle = {
-        ...this.bundle,
-        documents: this.bundle.documents.filter(d => d.id !== document.id)
-      };
-      this.bundleChange.emit(updatedBundle);
-      this.changed.emit();
-    }
+    this.confirmDialog.confirmDelete(document.name, 'document').subscribe(confirmed => {
+      if (confirmed) {
+        const updatedBundle: Bundle = {
+          ...this.bundle,
+          documents: this.bundle.documents.filter(d => d.id !== document.id)
+        };
+        this.bundleChange.emit(updatedBundle);
+        this.changed.emit();
+      }
+    });
   }
 
   getFragmentCount(document: DocumentDefinition): number {

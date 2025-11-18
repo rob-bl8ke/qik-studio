@@ -5,10 +5,11 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, Observable } from 'rxjs';
 
 import { Bundle } from '../../../../shared/models/bundle.model';
 import { BundleStorageService } from '../../services/bundle-storage.service';
+import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 import { OverviewTabComponent } from '../../components/overview-tab/overview-tab.component';
 import { ScriptTabComponent } from '../../components/script-tab/script-tab.component';
 import { FragmentsTabComponent } from '../../components/fragments-tab/fragments-tab.component';
@@ -37,6 +38,7 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly storage = inject(BundleStorageService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly destroy$ = new Subject<void>();
 
   bundle: Bundle | undefined;
@@ -83,9 +85,11 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
 
   onBack(): void {
     if (this.hasUnsavedChanges) {
-      if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
-        this.router.navigate(['/bundles']);
-      }
+      this.confirmDialog.confirmUnsavedChanges().subscribe(confirmed => {
+        if (confirmed) {
+          this.router.navigate(['/bundles']);
+        }
+      });
     } else {
       this.router.navigate(['/bundles']);
     }
