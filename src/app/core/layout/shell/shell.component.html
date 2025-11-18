@@ -7,19 +7,20 @@
   <button 
     mat-button 
     *ngIf="!(isLoggedIn$ | async)" 
-    (click)="onLogin()">
+    (click)="onLogin()"
+    aria-label="Login to Qik Studio">
     <mat-icon>login</mat-icon>
     Login
   </button>
   
   <!-- Logged in: Show user menu -->
   <div *ngIf="isLoggedIn$ | async" class="user-menu">
-    <button mat-button [matMenuTriggerFor]="userMenu">
+    <button mat-button [matMenuTriggerFor]="userMenu" [attr.aria-label]="'User menu for ' + (currentUser$ | async)?.username">
       <mat-icon>account_circle</mat-icon>
       {{ (currentUser$ | async)?.username }}
     </button>
     <mat-menu #userMenu="matMenu">
-      <button mat-menu-item (click)="onLogout()">
+      <button mat-menu-item (click)="onLogout()" aria-label="Logout from Qik Studio">
         <mat-icon>logout</mat-icon>
         Logout
       </button>

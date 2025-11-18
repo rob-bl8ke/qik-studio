@@ -13,6 +13,7 @@ import { Bundle } from '../../../../shared/models/bundle.model';
 import { BundleStorageService } from '../../services/bundle-storage.service';
 import { BundleFactoryService } from '../../services/bundle-factory.service';
 import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-bundle-list',
@@ -34,6 +35,7 @@ export class BundleListComponent implements OnInit {
   private readonly factory = inject(BundleFactoryService);
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly notification = inject(NotificationService);
 
   bundles$!: Observable<Bundle[]>;
   displayedColumns: string[] = ['name', 'version', 'fragments', 'documents', 'lastModified', 'actions'];
@@ -113,9 +115,9 @@ export class BundleListComponent implements OnInit {
               this.storage.save(imported);
             });
             
-            alert(`Successfully imported ${bundles.length} bundle(s)`);
+            this.notification.showSuccess(`Successfully imported ${bundles.length} bundle(s)`);
           } catch (error) {
-            alert('Failed to import bundle: Invalid JSON file');
+            this.notification.showError('Failed to import bundle: Invalid JSON file');
             console.error('Import error:', error);
           }
         };

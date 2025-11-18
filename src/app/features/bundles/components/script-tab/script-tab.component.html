@@ -18,11 +18,12 @@
       <div class="script-actions">
         <button mat-raised-button color="primary" 
                 (click)="extractWidgets()"
-                [disabled]="extracting || form.invalid">
+                [disabled]="extracting || form.invalid"
+                aria-label="Extract widgets from script">
           <mat-spinner *ngIf="extracting" diameter="20" class="button-spinner"></mat-spinner>
           <span *ngIf="!extracting">Extract Widgets</span>
         </button>
-        <button mat-button (click)="clearWidgets()" [disabled]="widgets.length === 0">
+        <button mat-button (click)="clearWidgets()" [disabled]="widgets.length === 0" aria-label="Clear extracted widgets">
           Clear Widgets
         </button>
       </div>

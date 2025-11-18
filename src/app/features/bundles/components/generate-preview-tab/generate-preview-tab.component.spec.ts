@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 
@@ -367,6 +367,7 @@ describe('GeneratePreviewTabComponent', () => {
 
       component.copyToClipboard();
       tick();
+      flush(); // Flush snackbar timer
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('# Test Content');
     }));

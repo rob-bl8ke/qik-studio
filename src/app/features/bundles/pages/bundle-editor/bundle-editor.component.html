@@ -1,11 +1,11 @@
 <div class="bundle-editor-container" *ngIf="bundle">
   <mat-toolbar color="primary" class="editor-toolbar">
-    <button mat-icon-button (click)="onBack()">
+    <button mat-icon-button (click)="onBack()" aria-label="Navigate back to bundle list">
       <mat-icon>arrow_back</mat-icon>
     </button>
     <span class="bundle-name">{{ bundle.name }}</span>
     <span class="toolbar-spacer"></span>
-    <button mat-raised-button (click)="onSave()" [disabled]="!hasUnsavedChanges">
+    <button mat-raised-button (click)="onSave()" [disabled]="!hasUnsavedChanges" aria-label="Save bundle changes">
       <mat-icon>save</mat-icon>
       Save
     </button>

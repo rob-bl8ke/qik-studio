@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +17,7 @@ import { QikWidget, GenerateResponse, GetWidgetsResponse } from '../../../../sha
 import { QikApiService } from '../../services/qik-api.service';
 import { decode } from '../../../../shared/utils/base64.util';
 import { validateBundle, ValidationResult } from '../../../../shared/utils/validation.util';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-generate-preview-tab',
@@ -41,6 +42,7 @@ export class GeneratePreviewTabComponent implements OnInit, OnDestroy {
   @Input() bundle!: Bundle;
 
   private destroy$ = new Subject<void>();
+  private readonly notification = inject(NotificationService);
 
   widgets: QikWidget[] = [];
   widgetForm!: FormGroup;
@@ -171,8 +173,7 @@ export class GeneratePreviewTabComponent implements OnInit, OnDestroy {
   copyToClipboard(): void {
     const content = this.getSelectedDocumentContent();
     navigator.clipboard.writeText(content).then(() => {
-      // Could show a toast notification here
-      console.log('Copied to clipboard');
+      this.notification.showSuccess('Document copied to clipboard');
     });
   }
 

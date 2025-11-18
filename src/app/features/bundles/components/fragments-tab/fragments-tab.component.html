@@ -3,7 +3,7 @@
     <mat-card-header>
       <mat-card-title>Fragments</mat-card-title>
       <div class="header-spacer"></div>
-      <button mat-raised-button color="primary" (click)="onAddFragment()">
+      <button mat-raised-button color="primary" (click)="onAddFragment()" aria-label="Add new fragment">
         <mat-icon>add</mat-icon>
         Add Fragment
       </button>
@@ -30,10 +30,10 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let fragment">
-            <button mat-icon-button (click)="onEditFragment(fragment)">
+            <button mat-icon-button (click)="onEditFragment(fragment)" [attr.aria-label]="'Edit fragment ' + fragment.name">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button (click)="onDeleteFragment(fragment)" color="warn">
+            <button mat-icon-button (click)="onDeleteFragment(fragment)" color="warn" [attr.aria-label]="'Delete fragment ' + fragment.name">
               <mat-icon>delete</mat-icon>
             </button>
           </td>

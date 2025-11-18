@@ -13,7 +13,7 @@
       <div *ngIf="widgetsError" class="error-state">
         <mat-icon color="warn">error</mat-icon>
         <p>{{ widgetsError }}</p>
-        <button mat-raised-button (click)="loadWidgets()">Retry</button>
+        <button mat-raised-button (click)="loadWidgets()" aria-label="Retry loading widgets">Retry</button>
       </div>
 
       <form [formGroup]="widgetForm" *ngIf="!isLoadingWidgets && !widgetsError && widgets.length > 0" class="widget-form">
@@ -51,7 +51,8 @@
               color="primary" 
               (click)="validateAndGenerate()"
               [disabled]="isGenerating || isLoadingWidgets"
-              class="generate-button">
+              class="generate-button"
+              aria-label="Generate documents from bundle">
         <mat-icon>play_arrow</mat-icon>
         Generate Documents
       </button>
@@ -73,10 +74,10 @@
     <mat-card-header>
       <mat-card-title>Document Preview</mat-card-title>
       <div class="header-actions">
-        <button mat-icon-button (click)="copyToClipboard()" matTooltip="Copy to clipboard">
+        <button mat-icon-button (click)="copyToClipboard()" matTooltip="Copy to clipboard" aria-label="Copy document to clipboard">
           <mat-icon>content_copy</mat-icon>
         </button>
-        <button mat-icon-button (click)="downloadDocument()" matTooltip="Download">
+        <button mat-icon-button (click)="downloadDocument()" matTooltip="Download" aria-label="Download document">
           <mat-icon>download</mat-icon>
         </button>
       </div>
