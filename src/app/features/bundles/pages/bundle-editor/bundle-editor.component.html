@@ -45,10 +45,9 @@
     </mat-tab>
 
     <mat-tab label="Generate & Preview">
-      <div class="tab-content">
-        <p>Generate & Preview tab - Phase 8</p>
-        <p>Widget inputs, document generation, markdown preview</p>
-      </div>
+      <app-generate-preview-tab *ngIf="bundle" 
+                                [bundle]="bundle">
+      </app-generate-preview-tab>
     </mat-tab>
   </mat-tab-group>
 </div>

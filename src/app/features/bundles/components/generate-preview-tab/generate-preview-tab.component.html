@@ -1,0 +1,99 @@
+<div class="generate-container">
+  <!-- Widgets Section -->
+  <mat-card class="widgets-card">
+    <mat-card-header>
+      <mat-card-title>Widget Inputs</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="isLoadingWidgets" class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading widgets...</p>
+      </div>
+
+      <div *ngIf="widgetsError" class="error-state">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ widgetsError }}</p>
+        <button mat-raised-button (click)="loadWidgets()">Retry</button>
+      </div>
+
+      <form [formGroup]="widgetForm" *ngIf="!isLoadingWidgets && !widgetsError && widgets.length > 0" class="widget-form">
+        <mat-form-field appearance="outline" *ngFor="let widget of widgets" class="full-width">
+          <mat-label>{{ widget.title || widget.name }}</mat-label>
+          <input matInput [formControlName]="widget.name" [placeholder]="widget.defaultValue || ''">
+          <mat-hint *ngIf="widget.helpText">{{ widget.helpText }}</mat-hint>
+        </mat-form-field>
+      </form>
+
+      <div *ngIf="!isLoadingWidgets && !widgetsError && widgets.length === 0" class="empty-state">
+        <mat-icon>widgets</mat-icon>
+        <p>No widgets found in script. Your script doesn't define any input variables.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Generate Section -->
+  <mat-card class="generate-card">
+    <mat-card-header>
+      <mat-card-title>Generate Documents</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="!validationResult.isValid" class="validation-errors">
+        <mat-icon color="warn">warning</mat-icon>
+        <div class="errors-list">
+          <p><strong>Cannot generate - please fix the following:</strong></p>
+          <ul>
+            <li *ngFor="let error of validationResult.errors">{{ error }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <button mat-raised-button 
+              color="primary" 
+              (click)="validateAndGenerate()"
+              [disabled]="isGenerating || isLoadingWidgets"
+              class="generate-button">
+        <mat-icon>play_arrow</mat-icon>
+        Generate Documents
+      </button>
+
+      <div *ngIf="isGenerating" class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Generating documents...</p>
+      </div>
+
+      <div *ngIf="generateError" class="error-state">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ generateError }}</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Preview Section -->
+  <mat-card class="preview-card" *ngIf="hasGeneratedDocuments">
+    <mat-card-header>
+      <mat-card-title>Document Preview</mat-card-title>
+      <div class="header-actions">
+        <button mat-icon-button (click)="copyToClipboard()" matTooltip="Copy to clipboard">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+        <button mat-icon-button (click)="downloadDocument()" matTooltip="Download">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Select Document</mat-label>
+        <mat-select [(value)]="selectedDocumentPath">
+          <mat-option *ngFor="let path of documentPaths" [value]="path">
+            {{ getDocumentName(path) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="markdown-preview" *ngIf="selectedDocumentPath">
+        <pre class="markdown-content">{{ getSelectedDocumentContent() }}</pre>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

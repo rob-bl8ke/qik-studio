@@ -13,6 +13,7 @@ import { OverviewTabComponent } from '../../components/overview-tab/overview-tab
 import { ScriptTabComponent } from '../../components/script-tab/script-tab.component';
 import { FragmentsTabComponent } from '../../components/fragments-tab/fragments-tab.component';
 import { DocumentsTabComponent } from '../../components/documents-tab/documents-tab.component';
+import { GeneratePreviewTabComponent } from '../../components/generate-preview-tab/generate-preview-tab.component';
 
 @Component({
   selector: 'app-bundle-editor',
@@ -26,7 +27,8 @@ import { DocumentsTabComponent } from '../../components/documents-tab/documents-
     OverviewTabComponent,
     ScriptTabComponent,
     FragmentsTabComponent,
-    DocumentsTabComponent
+    DocumentsTabComponent,
+    GeneratePreviewTabComponent
   ],
   templateUrl: './bundle-editor.component.html',
   styleUrl: './bundle-editor.component.scss'
