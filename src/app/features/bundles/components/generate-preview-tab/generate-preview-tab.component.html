@@ -92,7 +92,7 @@
       </mat-form-field>
 
       <div class="markdown-preview" *ngIf="selectedDocumentPath">
-        <pre class="markdown-content">{{ getSelectedDocumentContent() }}</pre>
+        <markdown [data]="getSelectedDocumentContent()" class="markdown-content"></markdown>
       </div>
     </mat-card-content>
   </mat-card>

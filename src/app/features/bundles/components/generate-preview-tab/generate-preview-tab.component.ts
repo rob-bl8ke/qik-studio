@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MarkdownModule } from 'ngx-markdown';
 import { Subject, takeUntil } from 'rxjs';
 
 import { Bundle } from '../../../../shared/models/bundle.model';
@@ -30,7 +31,8 @@ import { validateBundle, ValidationResult } from '../../../../shared/utils/valid
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MarkdownModule
   ],
   templateUrl: './generate-preview-tab.component.html',
   styleUrl: './generate-preview-tab.component.scss'
