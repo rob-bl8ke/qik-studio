@@ -37,10 +37,11 @@
     </mat-tab>
 
     <mat-tab label="Documents">
-      <div class="tab-content">
-        <p>Documents tab - Phase 8</p>
-        <p>Document definitions with fragment selection and ordering</p>
-      </div>
+      <app-documents-tab *ngIf="bundle" 
+                         [bundle]="bundle"
+                         (bundleChange)="onBundleChange($event)"
+                         (changed)="markAsChanged()">
+      </app-documents-tab>
     </mat-tab>
 
     <mat-tab label="Generate & Preview">

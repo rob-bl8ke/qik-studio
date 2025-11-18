@@ -1,0 +1,52 @@
+<div class="documents-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Documents</mat-card-title>
+      <div class="header-spacer"></div>
+      <button mat-raised-button color="primary" (click)="onAddDocument()">
+        <mat-icon>add</mat-icon>
+        Add Document
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="bundle.documents" *ngIf="bundle.documents.length > 0">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let document">{{ document.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="outputPath">
+          <th mat-header-cell *matHeaderCellDef>Output Path</th>
+          <td mat-cell *matCellDef="let document">{{ document.outputPath }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fragmentCount">
+          <th mat-header-cell *matHeaderCellDef>Fragments</th>
+          <td mat-cell *matCellDef="let document">
+            {{ getFragmentCount(document) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let document">
+            <button mat-icon-button (click)="onEditDocument(document)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onDeleteDocument(document)" color="warn">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <div *ngIf="bundle.documents.length === 0" class="empty-state">
+        <mat-icon>description</mat-icon>
+        <p>No documents yet. Add your first document definition.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

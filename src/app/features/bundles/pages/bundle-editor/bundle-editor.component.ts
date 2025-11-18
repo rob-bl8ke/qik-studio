@@ -12,6 +12,7 @@ import { BundleStorageService } from '../../services/bundle-storage.service';
 import { OverviewTabComponent } from '../../components/overview-tab/overview-tab.component';
 import { ScriptTabComponent } from '../../components/script-tab/script-tab.component';
 import { FragmentsTabComponent } from '../../components/fragments-tab/fragments-tab.component';
+import { DocumentsTabComponent } from '../../components/documents-tab/documents-tab.component';
 
 @Component({
   selector: 'app-bundle-editor',
@@ -24,7 +25,8 @@ import { FragmentsTabComponent } from '../../components/fragments-tab/fragments-
     MatIconModule,
     OverviewTabComponent,
     ScriptTabComponent,
-    FragmentsTabComponent
+    FragmentsTabComponent,
+    DocumentsTabComponent
   ],
   templateUrl: './bundle-editor.component.html',
   styleUrl: './bundle-editor.component.scss'
