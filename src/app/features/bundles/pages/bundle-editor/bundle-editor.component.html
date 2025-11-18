@@ -29,10 +29,11 @@
     </mat-tab>
 
     <mat-tab label="Fragments">
-      <div class="tab-content">
-        <p>Fragments tab - Phase 8</p>
-        <p>Fragment list with add/edit/delete operations</p>
-      </div>
+      <app-fragments-tab *ngIf="bundle" 
+                         [bundle]="bundle"
+                         (bundleChange)="onBundleChange($event)"
+                         (changed)="markAsChanged()">
+      </app-fragments-tab>
     </mat-tab>
 
     <mat-tab label="Documents">
