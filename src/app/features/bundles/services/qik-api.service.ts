@@ -32,7 +32,7 @@ export class QikApiService {
       script: scriptBase64
     };
 
-    return this.http.post<GetWidgetsResponse>(`${this.baseUrl}/widgets`, request)
+    return this.http.post<GetWidgetsResponse>(`${this.baseUrl}/widgets?contentEncoding=base64`, request)
       .pipe(
         catchError(this.handleError)
       );
@@ -47,7 +47,7 @@ export class QikApiService {
   generateDocuments(bundle: Bundle, inputs?: Record<string, string>): Observable<GenerateResponse> {
     const request = this.buildGenerateRequest(bundle, inputs);
 
-    return this.http.post<GenerateResponse>(`${this.baseUrl}/generate`, request)
+    return this.http.post<GenerateResponse>(`${this.baseUrl}/generate?contentEncoding=base64`, request)
       .pipe(
         catchError(this.handleError)
       );
