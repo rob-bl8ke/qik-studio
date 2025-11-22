@@ -44,9 +44,9 @@ export class BundleListComponent implements OnInit {
     this.bundles$ = this.storage.bundles$;
   }
 
-  onCreate(): void {
+  async onCreate(): Promise<void> {
     const newBundle = this.factory.createNew('New Bundle');
-    this.storage.save(newBundle);
+    await this.storage.save(newBundle);
     this.router.navigate(['/bundles/edit', newBundle.id]);
   }
 
@@ -55,9 +55,9 @@ export class BundleListComponent implements OnInit {
   }
 
   onDelete(bundle: Bundle): void {
-    this.confirmDialog.confirmDelete(bundle.name, 'bundle').subscribe(confirmed => {
+    this.confirmDialog.confirmDelete(bundle.name, 'bundle').subscribe(async confirmed => {
       if (confirmed) {
-        this.storage.delete(bundle.id);
+        await this.storage.delete(bundle.id);
       }
     });
   }
@@ -93,7 +93,7 @@ export class BundleListComponent implements OnInit {
       const file = (event.target as HTMLInputElement).files?.[0];
       if (file) {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
           try {
             const content = e.target?.result as string;
             const parsed = JSON.parse(content);
@@ -101,7 +101,8 @@ export class BundleListComponent implements OnInit {
             // Handle both single bundle and array of bundles
             const bundles = Array.isArray(parsed) ? parsed : [parsed];
             
-            bundles.forEach((bundle: Bundle) => {
+            // Save bundles sequentially to ensure proper storage
+            for (const bundle of bundles) {
               // Generate new ID to avoid conflicts
               const imported = {
                 ...bundle,
@@ -112,8 +113,8 @@ export class BundleListComponent implements OnInit {
                   updatedAt: new Date().toISOString()
                 }
               };
-              this.storage.save(imported);
-            });
+              await this.storage.save(imported);
+            }
             
             this.notification.showSuccess(`Successfully imported ${bundles.length} bundle(s)`);
           } catch (error) {

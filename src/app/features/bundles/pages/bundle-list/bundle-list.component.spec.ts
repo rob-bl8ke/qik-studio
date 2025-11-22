@@ -73,11 +73,12 @@ describe('BundleListComponent', () => {
   });
 
   describe('onCreate', () => {
-    it('should create new bundle, save it, and navigate to editor', () => {
+    it('should create new bundle, save it, and navigate to editor', async () => {
       const newBundle: Bundle = { ...mockBundle, id: 'new-bundle' };
       mockFactory.createNew.and.returnValue(newBundle);
+      mockStorage.save.and.returnValue(Promise.resolve());
 
-      component.onCreate();
+      await component.onCreate();
 
       expect(mockFactory.createNew).toHaveBeenCalled();
       expect(mockStorage.save).toHaveBeenCalledWith(newBundle);

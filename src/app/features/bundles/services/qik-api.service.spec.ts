@@ -86,7 +86,7 @@ describe('QikApiService', () => {
         expect(response.widgets?.[0].name).toBe('@var1');
       });
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({ script: scriptBase64 });
       req.flush(mockResponse);
@@ -104,7 +104,7 @@ describe('QikApiService', () => {
         expect(response.widgets).toEqual([]);
       });
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       req.flush(mockResponse);
     });
 
@@ -123,7 +123,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       req.flush(mockErrorResponse, { status: 400, statusText: 'Bad Request' });
     });
 
@@ -137,7 +137,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       req.error(new ProgressEvent('Network error'));
     });
   });
@@ -158,7 +158,7 @@ describe('QikApiService', () => {
         expect(Object.keys(response.documents!).length).toBe(2);
       });
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       expect(req.request.method).toBe('POST');
       
       const body = req.request.body;
@@ -172,7 +172,7 @@ describe('QikApiService', () => {
     it('should build fragments dictionary with fragment IDs as keys', () => {
       service.generateDocuments(mockBundle).subscribe();
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       const body = req.request.body;
       
       expect(body.fragments['frag-1']).toBe(mockBundle.fragments[0].content);
@@ -184,7 +184,7 @@ describe('QikApiService', () => {
     it('should build documents dictionary with fragment references', () => {
       service.generateDocuments(mockBundle).subscribe();
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       const body = req.request.body;
       
       expect(body.documents['models/User.cs']).toBe('{frag-1}');
@@ -201,7 +201,7 @@ describe('QikApiService', () => {
 
       service.generateDocuments(mockBundle, inputs).subscribe();
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       const body = req.request.body;
       
       expect(body.inputs).toEqual(inputs);
@@ -212,7 +212,7 @@ describe('QikApiService', () => {
     it('should handle null inputs when not provided', () => {
       service.generateDocuments(mockBundle).subscribe();
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       const body = req.request.body;
       
       expect(body.inputs).toBeNull();
@@ -235,7 +235,7 @@ describe('QikApiService', () => {
 
       service.generateDocuments(bundleWithMultipleFrags).subscribe();
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       const body = req.request.body;
       
       expect(body.documents['combined.md']).toBe('{frag-1}{frag-2}');
@@ -257,7 +257,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       req.flush(mockErrorResponse, { status: 400, statusText: 'Bad Request' });
     });
 
@@ -269,7 +269,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       req.error(new ProgressEvent('Network error'));
     });
 
@@ -281,7 +281,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/generate`);
+      const req = httpMock.expectOne(`${baseUrl}/generate?contentEncoding=base64`);
       req.flush(null, { status: 0, statusText: 'Unknown Error' });
     });
   });
@@ -295,7 +295,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       req.flush(
         { success: false, errorMessage: 'Custom API error message' },
         { status: 400, statusText: 'Bad Request' }
@@ -310,7 +310,7 @@ describe('QikApiService', () => {
         }
       );
 
-      const req = httpMock.expectOne(`${baseUrl}/widgets`);
+      const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);
       req.flush(null, { status: 500, statusText: 'Internal Server Error' });
     });
   });

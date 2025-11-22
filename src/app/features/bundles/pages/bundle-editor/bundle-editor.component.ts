@@ -67,7 +67,7 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSave(): void {
+  async onSave(): Promise<void> {
     if (!this.bundle) return;
 
     // Update metadata timestamps
@@ -79,7 +79,7 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
       }
     };
 
-    this.storage.save(this.bundle);
+    await this.storage.save(this.bundle);
     this.hasUnsavedChanges = false;
   }
 

@@ -83,16 +83,17 @@ describe('BundleEditorComponent', () => {
       component.bundle = { ...mockBundle };
       jasmine.clock().install();
       jasmine.clock().mockDate(new Date('2025-11-17T12:00:00Z'));
+      mockStorage.save.and.returnValue(Promise.resolve());
     });
 
     afterEach(() => {
       jasmine.clock().uninstall();
     });
 
-    it('should save bundle with updated timestamp', () => {
+    it('should save bundle with updated timestamp', async () => {
       component.hasUnsavedChanges = true;
 
-      component.onSave();
+      await component.onSave();
 
       expect(mockStorage.save).toHaveBeenCalled();
       const savedBundle = mockStorage.save.calls.mostRecent().args[0];
@@ -100,19 +101,19 @@ describe('BundleEditorComponent', () => {
       expect(component.hasUnsavedChanges).toBe(false);
     });
 
-    it('should not save when bundle is null', () => {
+    it('should not save when bundle is null', async () => {
       component.bundle = undefined;
 
-      component.onSave();
+      await component.onSave();
 
       expect(mockStorage.save).not.toHaveBeenCalled();
     });
 
-    it('should preserve createdAt timestamp', () => {
+    it('should preserve createdAt timestamp', async () => {
       const originalCreatedAt = mockBundle.metadata.createdAt;
       component.hasUnsavedChanges = true;
 
-      component.onSave();
+      await component.onSave();
 
       const savedBundle = mockStorage.save.calls.mostRecent().args[0];
       expect(savedBundle.metadata.createdAt).toBe(originalCreatedAt);
