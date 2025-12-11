@@ -100,7 +100,7 @@ export class GeneratePreviewTabComponent implements OnInit, OnDestroy {
     const controls: { [key: string]: any } = {};
     
     this.widgets.forEach(widget => {
-      controls[widget.name] = [widget.defaultValue || ''];
+      controls[widget.variableName] = [widget.defaultValue || ''];
     });
 
     this.widgetForm = this.fb.group(controls);

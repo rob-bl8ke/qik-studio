@@ -8,7 +8,7 @@
  */
 export interface QikWidget {
   /** Variable name (e.g., "@name") */
-  name: string;
+  variableName: string;
   /** Widget type (e.g., "text", "number", "email") */
   type?: string;
   /** Display title */
@@ -17,6 +17,10 @@ export interface QikWidget {
   helpText?: string;
   /** Default value */
   defaultValue?: string;
+  /** Placeholder text */
+  placeholder?: string;
+  /** Options for select/dropdown widgets */
+  options?: string[];
   /** Validation rules */
   validation?: string;
   /** Group name for organizing related widgets */
@@ -51,7 +55,7 @@ export interface GetWidgetsResponse {
 export interface GenerateRequest {
   /** Base64-encoded Qik script */
   script: string;
-  /** 
+  /**
    * Dictionary of fragments where:
    * - Key: fragment ID (e.g., "9f3e...")
    * - Value: Base64-encoded fragment content
