@@ -20,59 +20,8 @@ import { encode, decode } from '../../../../shared/utils/base64.util';
     MatInputModule,
     MatButtonModule
   ],
-  template: `
-    <h2 mat-dialog-title>{{ isEdit ? 'Edit' : 'Add' }} Fragment</h2>
-    <mat-dialog-content>
-      <form [formGroup]="fragmentForm" class="fragment-form">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Name</mat-label>
-          <input matInput formControlName="name" placeholder="Header Fragment">
-          <mat-error *ngIf="fragmentForm.get('name')?.hasError('required')">
-            Name is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Description</mat-label>
-          <input matInput formControlName="description" placeholder="Optional description">
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Content (Markdown)</mat-label>
-          <textarea matInput formControlName="content" rows="10"
-                    placeholder="# Heading&#10;&#10;Markdown content here..."></textarea>
-          <mat-hint>Content will be stored as Base64</mat-hint>
-          <mat-error *ngIf="fragmentForm.get('content')?.hasError('required')">
-            Content is required
-          </mat-error>
-        </mat-form-field>
-      </form>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="onCancel()">Cancel</button>
-      <button mat-raised-button color="primary" 
-              (click)="onSave()"
-              [disabled]="!fragmentForm.valid">
-        {{ isEdit ? 'Save' : 'Add' }}
-      </button>
-    </mat-dialog-actions>
-  `,
-  styles: [`
-    .fragment-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 500px;
-    }
-
-    .full-width {
-      width: 100%;
-    }
-
-    mat-dialog-content {
-      padding: 20px 24px;
-    }
-  `]
+  templateUrl: './fragment-dialog.component.html',
+  styleUrls: ['./fragment-dialog.component.scss']
 })
 export class FragmentDialogComponent implements OnInit {
   fragmentForm!: FormGroup;
