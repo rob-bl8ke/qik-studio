@@ -38,7 +38,8 @@ export class FragmentsTabComponent {
 
   onAddFragment(): void {
     const dialogRef = this.dialog.open(FragmentDialogComponent, {
-      width: '600px',
+      width: '90vw',
+      maxWidth: '1200px',
       data: { fragment: null }
     });
 
@@ -56,7 +57,8 @@ export class FragmentsTabComponent {
 
   onEditFragment(fragment: Fragment): void {
     const dialogRef = this.dialog.open(FragmentDialogComponent, {
-      width: '600px',
+      width: '90vw',
+      maxWidth: '1200px',
       data: { fragment }
     });
 
