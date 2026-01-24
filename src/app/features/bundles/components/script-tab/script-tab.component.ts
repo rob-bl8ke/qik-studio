@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { Subscription } from 'rxjs';
 import { Bundle } from '../../../../shared/models/bundle.model';
+import { QikWidget } from '../../../../shared/models/qik-api.model';
 import { QikApiService } from '../../services/qik-api.service';
 import { encode, decode } from '../../../../shared/utils/base64.util';
 
@@ -40,7 +41,7 @@ export class ScriptTabComponent implements OnChanges, OnDestroy {
   private subscription = new Subscription();
 
   form!: FormGroup;
-  widgets: any[] = [];
+  widgets: QikWidget[] = [];
   extracting = false;
   extractError: string | null = null;
 

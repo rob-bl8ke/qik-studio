@@ -18,8 +18,8 @@
 
       <form [formGroup]="widgetForm" *ngIf="!isLoadingWidgets && !widgetsError && widgets.length > 0" class="widget-form">
         <mat-form-field appearance="outline" *ngFor="let widget of widgets" class="full-width">
-          <mat-label>{{ widget.title || widget.name }}</mat-label>
-          <input matInput [formControlName]="widget.name" [placeholder]="widget.defaultValue || ''">
+          <mat-label>{{ widget.title || widget.variableName }}</mat-label>
+          <input matInput [formControlName]="widget.variableName" [placeholder]="widget.placeholder || widget.defaultValue || ''">
           <mat-hint *ngIf="widget.helpText">{{ widget.helpText }}</mat-hint>
         </mat-form-field>
       </form>
