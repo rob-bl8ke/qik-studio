@@ -1,0 +1,30 @@
+<mat-card class="widgets-card">
+  <mat-card-header>
+    <mat-card-title>Widget Inputs</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <div *ngIf="isLoading" class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading widgets...</p>
+    </div>
+
+    <div *ngIf="error" class="error-state">
+      <mat-icon color="warn">error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-raised-button (click)="onRetryLoad()" aria-label="Retry loading widgets">Retry</button>
+    </div>
+
+    <form [formGroup]="widgetForm" *ngIf="!isLoading && !error && widgets.length > 0" class="widget-form">
+      <mat-form-field appearance="outline" *ngFor="let widget of widgets" class="full-width">
+        <mat-label>{{ widget.title || widget.variableName }}</mat-label>
+        <input matInput [formControlName]="widget.variableName" [placeholder]="widget.placeholder || widget.defaultValue || ''">
+        <mat-hint *ngIf="widget.helpText">{{ widget.helpText }}</mat-hint>
+      </mat-form-field>
+    </form>
+
+    <div *ngIf="!isLoading && !error && widgets.length === 0" class="empty-state">
+      <mat-icon>widgets</mat-icon>
+      <p>No widgets found in script. Your script doesn't define any input variables.</p>
+    </div>
+  </mat-card-content>
+</mat-card>

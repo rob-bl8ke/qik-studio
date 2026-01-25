@@ -44,7 +44,7 @@
       </div>
 
       <div *ngFor="let widget of widgets" class="widget-item">
-        <mat-icon class="widget-icon">{{ getWidgetIcon(widget.type) }}</mat-icon>
+        <mat-icon class="widget-icon">{{ getWidgetIcon(widget.type || '') }}</mat-icon>
         <div class="widget-header">
           <strong>{{ widget.title || widget.variableName }}</strong>
           <mat-chip>{{ widget.type }}</mat-chip>

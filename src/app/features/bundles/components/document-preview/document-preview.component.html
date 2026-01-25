@@ -1,0 +1,52 @@
+<mat-card class="preview-card">
+  <mat-card-header>
+    <mat-card-title>Document Preview</mat-card-title>
+    <div class="header-actions">
+      <button mat-icon-button 
+              (click)="copyToClipboard()" 
+              [disabled]="!hasGeneratedDocuments"
+              matTooltip="Copy to clipboard" 
+              aria-label="Copy document to clipboard">
+        <mat-icon>content_copy</mat-icon>
+      </button>
+      <button mat-icon-button 
+              (click)="downloadDocument()" 
+              [disabled]="!hasGeneratedDocuments"
+              matTooltip="Download" 
+              aria-label="Download document">
+        <mat-icon>download</mat-icon>
+      </button>
+      <button mat-raised-button 
+              color="primary" 
+              (click)="onGenerate()"
+              [disabled]="isGenerating || isLoadingWidgets"
+              class="generate-button-header"
+              aria-label="Generate documents from bundle">
+        <mat-icon>play_arrow</mat-icon>
+        Generate
+      </button>
+    </div>
+  </mat-card-header>
+  <mat-card-content>
+    <div *ngIf="!hasGeneratedDocuments" class="empty-state">
+      <mat-icon>description</mat-icon>
+      <p>No documents generated yet. Click Generate to create documents.</p>
+    </div>
+
+    <div *ngIf="hasGeneratedDocuments">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Select Document</mat-label>
+        <mat-select [(value)]="selectedDocumentPath">
+          <mat-option *ngFor="let path of documentPaths" [value]="path">
+            {{ getDocumentName(path) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <app-markdown-preview 
+        [content]="getSelectedDocumentContent()" 
+        [height]="'calc(100vh - 450px)'">
+      </app-markdown-preview>
+    </div>
+  </mat-card-content>
+</mat-card>
