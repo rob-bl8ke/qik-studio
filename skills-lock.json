@@ -6,10 +6,25 @@
       "sourceType": "github",
       "computedHash": "cebee5c8c3477eb1c03452a318b9c452fa14e993d57924829cc7e0efa766658c"
     },
+    "code-review": {
+      "source": "rob-bl8ke/agent-skills",
+      "sourceType": "github",
+      "computedHash": "d501b88c93471dcae7584b06b26d9702e4414fa89acf9103e775774e2135f4f8"
+    },
+    "implement-github-issue": {
+      "source": "rob-bl8ke/agent-skills",
+      "sourceType": "github",
+      "computedHash": "c045d022f61981932c10efe85d273d7417f5ddd6ebac69ace754c6d925d22e65"
+    },
+    "tdd-by-example": {
+      "source": "rob-bl8ke/agent-skills",
+      "sourceType": "github",
+      "computedHash": "68f4d1a42409e746aec8e9459f54477485957779ea3b3908779b98baa0054d0b"
+    },
     "to-github-issues": {
       "source": "rob-bl8ke/agent-skills",
       "sourceType": "github",
-      "computedHash": "dfcaab086db723654bed384b61311bffe9af829621ed7bccac95a829e023c427"
+      "computedHash": "e7bde44810d1aca0841b105745c40fe12fceefaaaf3c463be6b3777964e77e94"
     },
     "web-design-guidelines": {
       "source": "vercel-labs/agent-skills",
