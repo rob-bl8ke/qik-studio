@@ -73,7 +73,7 @@ describe('QikApiService', () => {
         success: true,
         widgets: [
           {
-            name: '@var1',
+            variableName: '@var1',
             type: 'text',
             title: 'Variable 1'
           }
@@ -83,7 +83,7 @@ describe('QikApiService', () => {
       service.getWidgets(scriptBase64).subscribe(response => {
         expect(response.success).toBe(true);
         expect(response.widgets?.length).toBe(1);
-        expect(response.widgets?.[0].name).toBe('@var1');
+        expect(response.widgets?.[0]['variableName']).toBe('@var1');
       });
 
       const req = httpMock.expectOne(`${baseUrl}/widgets?contentEncoding=base64`);

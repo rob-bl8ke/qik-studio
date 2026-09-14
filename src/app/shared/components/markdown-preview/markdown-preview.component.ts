@@ -11,5 +11,5 @@ import { MarkdownModule } from 'ngx-markdown';
 })
 export class MarkdownPreviewComponent {
   @Input() content = '';
-  @Input() height?: string;
+  @Input() height = '100%';
 }

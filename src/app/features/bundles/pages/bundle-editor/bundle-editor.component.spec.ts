@@ -60,10 +60,11 @@ describe('BundleEditorComponent', () => {
       mockStorage.getById.and.returnValue(mockBundle);
 
       fixture.detectChanges(); // Trigger ngOnInit
-      routeParamsSubject.next({ id: 'bundle-1' });
+      routeParamsSubject.next({ id: 'bundle-1', section: 'overview' });
 
       expect(mockStorage.getById).toHaveBeenCalledWith('bundle-1');
       expect(component.bundle).toEqual(mockBundle);
+      expect(component.activeSection).toBe('overview');
     });
 
     it('should redirect to list when bundle not found', () => {
@@ -71,10 +72,32 @@ describe('BundleEditorComponent', () => {
       spyOn(window, 'alert');
 
       fixture.detectChanges();
-      routeParamsSubject.next({ id: 'invalid-id' });
+      routeParamsSubject.next({ id: 'invalid-id', section: 'overview' });
 
       expect(window.alert).toHaveBeenCalledWith('Bundle not found');
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles']);
+    });
+
+    it('should use default section when section is missing', () => {
+      mockStorage.getById.and.returnValue(mockBundle);
+
+      fixture.detectChanges();
+      routeParamsSubject.next({ id: 'bundle-1' });
+
+      expect(component.activeSection).toBe('overview');
+    });
+
+    it('should redirect invalid sections to overview', () => {
+      mockStorage.getById.and.returnValue(mockBundle);
+
+      fixture.detectChanges();
+      routeParamsSubject.next({ id: 'bundle-1', section: 'invalid-section' });
+
+      expect(component.activeSection).toBe('overview');
+      expect(mockRouter.navigate).toHaveBeenCalledWith(
+        ['/bundles/edit', 'bundle-1', 'overview'],
+        { replaceUrl: true }
+      );
     });
   });
 
@@ -229,15 +252,33 @@ describe('BundleEditorComponent', () => {
     });
   });
 
-  describe('tab navigation', () => {
-    it('should initialize with first tab selected', () => {
-      expect(component.selectedTabIndex).toBe(0);
+  describe('section navigation', () => {
+    it('should initialize with default section selected', () => {
+      expect(component.activeSection).toBe('overview');
     });
 
-    it('should allow changing selected tab', () => {
-      component.selectedTabIndex = 2;
+    it('should navigate to requested section', () => {
+      component.bundle = { ...mockBundle };
 
-      expect(component.selectedTabIndex).toBe(2);
+      component.onSectionNavigate('script');
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/bundles/edit', 'bundle-1', 'script']);
+    });
+
+    it('should not navigate when requesting active section', () => {
+      component.bundle = { ...mockBundle };
+      component.activeSection = 'overview';
+
+      component.onSectionNavigate('overview');
+
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should return true for active section', () => {
+      component.activeSection = 'documents';
+
+      expect(component.isSectionActive('documents')).toBe(true);
+      expect(component.isSectionActive('script')).toBe(false);
     });
   });
 

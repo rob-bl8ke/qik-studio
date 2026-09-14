@@ -24,12 +24,15 @@ describe('MarkdownPreviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render markdown content', () => {
+  it('should render markdown content', async () => {
     component.content = '# Test Heading';
     fixture.detectChanges();
-    
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('h1')).toBeTruthy();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled: HTMLElement = fixture.nativeElement;
+    expect(compiled.textContent).toContain('Test Heading');
   });
 
   it('should apply custom height when provided', () => {

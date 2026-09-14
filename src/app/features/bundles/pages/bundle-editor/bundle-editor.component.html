@@ -11,45 +11,66 @@
     </button>
   </mat-toolbar>
 
-  <mat-tab-group [(selectedIndex)]="selectedTabIndex" class="editor-tabs">
-    <mat-tab label="Overview">
-      <app-overview-tab *ngIf="bundle" 
-                        [bundle]="bundle"
-                        (bundleChange)="onBundleChange($event)"
-                        (changed)="markAsChanged()">
-      </app-overview-tab>
-    </mat-tab>
+  <nav class="editor-sections" aria-label="Bundle editor sections">
+    <button
+      *ngFor="let section of sections"
+      mat-button
+      type="button"
+      class="section-button"
+      [class.is-active]="isSectionActive(section.segment)"
+      (click)="onSectionNavigate(section.segment)">
+      {{ section.label }}
+    </button>
+  </nav>
 
-    <mat-tab label="Script">
-      <app-script-tab *ngIf="bundle" 
-                      [bundle]="bundle"
-                      (bundleChange)="onBundleChange($event)"
-                      (changed)="markAsChanged()">
-      </app-script-tab>
-    </mat-tab>
+  <section class="editor-content">
+    <ng-container [ngSwitch]="activeSection">
+      <ng-container *ngSwitchCase="'overview'">
+        <app-overview-tab
+          [bundle]="bundle"
+          (bundleChange)="onBundleChange($event)"
+          (changed)="markAsChanged()">
+        </app-overview-tab>
+      </ng-container>
 
-    <mat-tab label="Fragments">
-      <app-fragments-tab *ngIf="bundle" 
-                         [bundle]="bundle"
-                         (bundleChange)="onBundleChange($event)"
-                         (changed)="markAsChanged()">
-      </app-fragments-tab>
-    </mat-tab>
+      <ng-container *ngSwitchCase="'script'">
+        <app-script-tab
+          [bundle]="bundle"
+          (bundleChange)="onBundleChange($event)"
+          (changed)="markAsChanged()">
+        </app-script-tab>
+      </ng-container>
 
-    <mat-tab label="Documents">
-      <app-documents-tab *ngIf="bundle" 
-                         [bundle]="bundle"
-                         (bundleChange)="onBundleChange($event)"
-                         (changed)="markAsChanged()">
-      </app-documents-tab>
-    </mat-tab>
+      <ng-container *ngSwitchCase="'fragments'">
+        <app-fragments-tab
+          [bundle]="bundle"
+          (bundleChange)="onBundleChange($event)"
+          (changed)="markAsChanged()">
+        </app-fragments-tab>
+      </ng-container>
 
-    <mat-tab label="Generate & Preview">
-      <app-generate-preview-tab *ngIf="bundle" 
-                                [bundle]="bundle">
-      </app-generate-preview-tab>
-    </mat-tab>
-  </mat-tab-group>
+      <ng-container *ngSwitchCase="'documents'">
+        <app-documents-tab
+          [bundle]="bundle"
+          (bundleChange)="onBundleChange($event)"
+          (changed)="markAsChanged()">
+        </app-documents-tab>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'generate'">
+        <app-generate-preview-tab [bundle]="bundle">
+        </app-generate-preview-tab>
+      </ng-container>
+
+      <ng-container *ngSwitchDefault>
+        <app-overview-tab
+          [bundle]="bundle"
+          (bundleChange)="onBundleChange($event)"
+          (changed)="markAsChanged()">
+        </app-overview-tab>
+      </ng-container>
+    </ng-container>
+  </section>
 </div>
 
 <div class="not-found" *ngIf="!bundle">

@@ -25,6 +25,8 @@
   }
 
   mat-card-content {
+    display: flex;
+    flex-direction: column;
     flex: 1;
     overflow-y: auto;
     min-height: 0;
@@ -66,4 +68,6 @@
 app-markdown-preview {
   margin-top: 16px;
   display: block;
+  flex: 1;
+  min-height: 0;
 }

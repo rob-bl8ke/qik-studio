@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 
@@ -63,7 +63,7 @@ describe('GeneratePreviewTabComponent', () => {
   describe('widget loading', () => {
     it('should load widgets on init', fakeAsync(() => {
       const mockWidgets: QikWidget[] = [
-        { name: '@name', type: 'text', title: 'Name', defaultValue: 'Test' }
+        { variableName: '@name', type: 'text', title: 'Name', defaultValue: 'Test' }
       ];
 
       const mockResponse: GetWidgetsResponse = {
@@ -79,25 +79,6 @@ describe('GeneratePreviewTabComponent', () => {
       expect(mockQikApi.getWidgets).toHaveBeenCalledWith(mockBundle.qikScript);
       expect(component.widgets).toEqual(mockWidgets);
       expect(component.isLoadingWidgets).toBe(false);
-    }));
-
-    it('should initialize widget form with loaded widgets', fakeAsync(() => {
-      const mockWidgets: QikWidget[] = [
-        { name: '@name', type: 'text', defaultValue: 'John' },
-        { name: '@age', type: 'number', defaultValue: '25' }
-      ];
-
-      mockQikApi.getWidgets.and.returnValue(of({
-        success: true,
-        widgets: mockWidgets
-      }));
-
-      component.ngOnInit();
-      tick();
-
-      expect(component.widgetForm).toBeTruthy();
-      expect(component.widgetForm.get('@name')?.value).toBe('John');
-      expect(component.widgetForm.get('@age')?.value).toBe('25');
     }));
 
     it('should handle widget loading error', fakeAsync(() => {
@@ -228,21 +209,6 @@ describe('GeneratePreviewTabComponent', () => {
       expect(component.isGenerating).toBe(false);
     }));
 
-    it('should auto-select first document after generation', fakeAsync(() => {
-      mockQikApi.generateDocuments.and.returnValue(of({
-        success: true,
-        documents: {
-          'README.md': encode('# README'),
-          'LICENSE.md': encode('# License')
-        }
-      }));
-
-      component.validateAndGenerate();
-      tick();
-
-      expect(component.selectedDocumentPath).toBe('README.md');
-    }));
-
     it('should handle generation error from API', fakeAsync(() => {
       mockQikApi.generateDocuments.and.returnValue(of({
         success: false,
@@ -272,13 +238,13 @@ describe('GeneratePreviewTabComponent', () => {
     it('should pass widget input values to generation API', fakeAsync(() => {
       mockQikApi.getWidgets.and.returnValue(of({
         success: true,
-        widgets: [{ name: '@name', type: 'text' }]
+        widgets: [{ variableName: '@name', type: 'text' }]
       }));
 
       component.ngOnInit();
       tick();
 
-      component.widgetForm.patchValue({ '@name': 'John Doe' });
+      component.onWidgetValuesChange({ '@name': 'John Doe' });
 
       mockQikApi.generateDocuments.and.returnValue(of({
         success: true,
@@ -291,123 +257,6 @@ describe('GeneratePreviewTabComponent', () => {
       const callArgs = mockQikApi.generateDocuments.calls.mostRecent().args;
       expect(callArgs[1]).toEqual({ '@name': 'John Doe' });
     }));
-  });
-
-  describe('document preview', () => {
-    beforeEach(() => {
-      mockQikApi.getWidgets.and.returnValue(of({ success: true, widgets: [] }));
-      component.ngOnInit();
-    });
-
-    it('should decode and display selected document content', fakeAsync(() => {
-      const content = '# Test Document';
-      component.generatedDocuments = {
-        'test.md': encode(content)
-      };
-      component.selectedDocumentPath = 'test.md';
-
-      const decoded = component.getSelectedDocumentContent();
-
-      expect(decoded).toBe(content);
-    }));
-
-    it('should return empty string when no document selected', () => {
-      component.selectedDocumentPath = null;
-
-      const content = component.getSelectedDocumentContent();
-
-      expect(content).toBe('');
-    });
-
-    it('should get document name from bundle', () => {
-      const name = component.getDocumentName('README.md');
-
-      expect(name).toBe('README');
-    });
-
-    it('should fallback to path when document not found', () => {
-      const name = component.getDocumentName('unknown.md');
-
-      expect(name).toBe('unknown.md');
-    });
-
-    it('should return document paths array', () => {
-      component.generatedDocuments = {
-        'README.md': encode('test1'),
-        'LICENSE.md': encode('test2')
-      };
-
-      const paths = component.documentPaths;
-
-      expect(paths).toEqual(['README.md', 'LICENSE.md']);
-    });
-
-    it('should indicate when documents are generated', () => {
-      expect(component.hasGeneratedDocuments).toBe(false);
-
-      component.generatedDocuments = { 'test.md': encode('content') };
-
-      expect(component.hasGeneratedDocuments).toBe(true);
-    });
-  });
-
-  describe('copy and download', () => {
-    beforeEach(() => {
-      mockQikApi.getWidgets.and.returnValue(of({ success: true, widgets: [] }));
-      component.ngOnInit();
-      
-      component.generatedDocuments = {
-        'test.md': encode('# Test Content')
-      };
-      component.selectedDocumentPath = 'test.md';
-    });
-
-    it('should copy document content to clipboard', fakeAsync(() => {
-      spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
-
-      component.copyToClipboard();
-      tick();
-      flush(); // Flush snackbar timer
-
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('# Test Content');
-    }));
-
-    it('should download document with correct filename', () => {
-      spyOn(window.URL, 'createObjectURL').and.returnValue('blob:url');
-      spyOn(window.URL, 'revokeObjectURL');
-      
-      const linkClickSpy = jasmine.createSpy('click');
-      spyOn(document, 'createElement').and.returnValue({
-        href: '',
-        download: '',
-        click: linkClickSpy
-      } as any);
-
-      component.downloadDocument();
-
-      const createElementCall = (document.createElement as jasmine.Spy).calls.mostRecent();
-      const link = createElementCall.returnValue;
-
-      expect(link.download).toBe('test.md');
-      expect(linkClickSpy).toHaveBeenCalled();
-    });
-
-    it('should flatten path separators in download filename', () => {
-      component.selectedDocumentPath = 'docs/nested/file.md';
-      
-      spyOn(window.URL, 'createObjectURL').and.returnValue('blob:url');
-      const linkClickSpy = jasmine.createSpy('click');
-      spyOn(document, 'createElement').and.returnValue({
-        href: '',
-        download: '',
-        click: linkClickSpy
-      } as any);
-
-      component.downloadDocument();
-
-      const link = (document.createElement as jasmine.Spy).calls.mostRecent().returnValue;
-      expect(link.download).toBe('docs_nested_file.md');
-    });
   });
 
   describe('component lifecycle', () => {

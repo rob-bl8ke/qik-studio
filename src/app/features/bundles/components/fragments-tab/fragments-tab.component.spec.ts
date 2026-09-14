@@ -128,7 +128,8 @@ describe('FragmentsTabComponent', () => {
       tick();
 
       expect(dialogSpy).toHaveBeenCalledWith(FragmentDialogComponent, {
-        width: '600px',
+        width: '90vw',
+        maxWidth: '1200px',
         data: { fragment: null }
       });
     }));
@@ -229,7 +230,8 @@ describe('FragmentsTabComponent', () => {
       tick();
 
       expect(dialogSpy).toHaveBeenCalledWith(FragmentDialogComponent, {
-        width: '600px',
+        width: '90vw',
+        maxWidth: '1200px',
         data: { fragment: fragmentToEdit }
       });
     }));

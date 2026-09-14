@@ -206,7 +206,7 @@ describe('ScriptTabComponent', () => {
     it('should call QikApiService with encoded script', () => {
       fixture.detectChanges();
       const mockWidgets = [
-        { name: 'name', type: 'text', label: 'Enter name' }
+        { variableName: '@name', type: 'text', title: 'Enter name' }
       ];
       qikApiService.getWidgets.and.returnValue(of({ success: true, widgets: mockWidgets }));
 
@@ -232,8 +232,8 @@ describe('ScriptTabComponent', () => {
     it('should populate widgets array on successful extraction', (done) => {
       fixture.detectChanges();
       const mockWidgets = [
-        { name: 'name', type: 'text', label: 'Enter name' },
-        { name: 'age', type: 'number', label: 'Enter age' }
+        { variableName: '@name', type: 'text', title: 'Enter name' },
+        { variableName: '@age', type: 'number', title: 'Enter age' }
       ];
       qikApiService.getWidgets.and.returnValue(of({ success: true, widgets: mockWidgets }));
 
@@ -288,7 +288,7 @@ describe('ScriptTabComponent', () => {
 
     it('should clear previous widgets before new extraction', () => {
       fixture.detectChanges();
-      component.widgets = [{ name: 'old', type: 'text' }];
+      component.widgets = [{ variableName: '@old', type: 'text' }];
       component.extractError = 'Previous error';
 
       qikApiService.getWidgets.and.returnValue(of({ success: true, widgets: [] }));
@@ -307,8 +307,8 @@ describe('ScriptTabComponent', () => {
   describe('clearWidgets', () => {
     it('should clear widgets array', () => {
       component.widgets = [
-        { name: 'name', type: 'text' },
-        { name: 'age', type: 'number' }
+        { variableName: '@name', type: 'text' },
+        { variableName: '@age', type: 'number' }
       ];
 
       component.clearWidgets();

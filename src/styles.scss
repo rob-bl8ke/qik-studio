@@ -2,6 +2,10 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+app-root {
+  display: block;
+  height: 100%;
+}
 
 /* Snackbar notification styles */
 .success-snackbar {
