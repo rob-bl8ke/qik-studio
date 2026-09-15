@@ -186,6 +186,11 @@
       "skillPath": "skills/engineering/triage/SKILL.md",
       "computedHash": "363ca4f1b97ca5227d41d3973178ab301d7c498ba41b466dfe30b6163f6d72b5"
     },
+    "typescript-5-5-standards": {
+      "source": "rob-bl8ke/agent-skills",
+      "sourceType": "github",
+      "computedHash": "e73315918b8faac542007de3c95b534e48ce8e6353b8b39a286127cf0a4b1526"
+    },
     "wait-what": {
       "source": "mattpocock/skills",
       "sourceType": "github",
