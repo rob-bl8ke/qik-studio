@@ -14,6 +14,8 @@ import { ScriptTabComponent } from '../../components/script-tab/script-tab.compo
 import { FragmentsTabComponent } from '../../components/fragments-tab/fragments-tab.component';
 import { DocumentsTabComponent } from '../../components/documents-tab/documents-tab.component';
 import { GeneratePreviewTabComponent } from '../../components/generate-preview-tab/generate-preview-tab.component';
+import { FragmentEditorPanelComponent } from '../../components/fragment-editor-panel/fragment-editor-panel.component';
+import { DocumentEditorPanelComponent } from '../../components/document-editor-panel/document-editor-panel.component';
 
 @Component({
   selector: 'app-bundle-editor',
@@ -27,7 +29,9 @@ import { GeneratePreviewTabComponent } from '../../components/generate-preview-t
     ScriptTabComponent,
     FragmentsTabComponent,
     DocumentsTabComponent,
-    GeneratePreviewTabComponent
+    GeneratePreviewTabComponent,
+    FragmentEditorPanelComponent,
+    DocumentEditorPanelComponent
   ],
   templateUrl: './bundle-editor.component.html',
   styleUrl: './bundle-editor.component.scss'
@@ -54,6 +58,8 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
   bundle: Bundle | undefined;
   activeSection = this.defaultSection;
   hasUnsavedChanges = false;
+  panelAction: 'new' | 'edit' | null = null;
+  panelItemId: string | undefined;
 
   ngOnInit(): void {
     this.route.params
@@ -61,11 +67,16 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
       .subscribe(params => {
         const bundleId = params['id'];
         const section = params['section'];
+        const action = params['action'];
+        const itemId = params['itemId'];
 
         if (bundleId && bundleId !== this.currentBundleId) {
           this.currentBundleId = bundleId;
           this.loadBundle(bundleId);
         }
+
+        this.panelAction = action === 'new' || action === 'edit' ? action : null;
+        this.panelItemId = this.panelAction === 'edit' ? itemId : undefined;
 
         this.setActiveSection(section);
       });
@@ -120,6 +131,10 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
     this.router.navigate(['/bundles/edit', this.bundle.id, section]);
   }
 
+  isPanelOpen(): boolean {
+    return !!this.panelAction && this.activeSection === 'fragments' || !!this.panelAction && this.activeSection === 'documents';
+  }
+
   isSectionActive(section: string): boolean {
     return this.activeSection === section;
   }
@@ -131,6 +146,23 @@ export class BundleEditorComponent implements OnInit, OnDestroy {
   onBundleChange(updatedBundle: Bundle): void {
     this.bundle = updatedBundle;
     this.markAsChanged();
+  }
+
+  onFragmentPanelSaved(updatedBundle: Bundle): void {
+    this.bundle = updatedBundle;
+    this.markAsChanged();
+    this.router.navigate(['/bundles/edit', this.bundle.id, 'fragments']);
+  }
+
+  onDocumentPanelSaved(updatedBundle: Bundle): void {
+    this.bundle = updatedBundle;
+    this.markAsChanged();
+    this.router.navigate(['/bundles/edit', this.bundle.id, 'documents']);
+  }
+
+  onPanelCancelled(): void {
+    if (!this.bundle) return;
+    this.router.navigate(['/bundles/edit', this.bundle.id, this.activeSection]);
   }
 
   private setActiveSection(section: string | undefined): void {

@@ -1,12 +1,12 @@
 .documents-container {
-  padding: 20px;
+  padding: var(--qik-space-5);
 }
 
 mat-card {
   mat-card-header {
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--qik-space-5);
 
     .header-spacer {
       flex: 1;
@@ -21,14 +21,16 @@ mat-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px;
-    color: rgba(0, 0, 0, 0.54);
+    justify-content: center;
+    padding: var(--qik-space-10);
+    color: var(--qik-text-muted);
 
     mat-icon {
+      margin-bottom: var(--qik-space-4);
       font-size: 64px;
       width: 64px;
       height: 64px;
-      margin-bottom: 16px;
+      opacity: 0.3;
     }
 
     p {

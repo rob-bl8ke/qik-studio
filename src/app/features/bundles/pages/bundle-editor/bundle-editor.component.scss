@@ -32,9 +32,9 @@
 .editor-sections {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  gap: var(--qik-space-1);
+  padding: var(--qik-space-2) var(--qik-space-3);
+  border-bottom: var(--qik-border-default);
   overflow-x: auto;
   flex-shrink: 0;
 }
@@ -44,7 +44,7 @@
   height: 36px;
   line-height: 36px;
   padding: 0 12px;
-  border-radius: 4px;
+  border-radius: var(--qik-radius-sm);
   white-space: nowrap;
 
   &.is-active {
@@ -56,11 +56,49 @@
 .editor-content {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+}
+
+.editor-layout {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.editor-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
 }
 
-.tab-content {
-  padding: 24px;
+.editor-panel {
+  flex: 0 0 min(420px, 38vw);
+  min-width: 320px;
+  max-width: 420px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--qik-panel-bg);
+  border-left: var(--qik-border-default);
+}
+
+.editor-layout.panel-open .editor-main {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .editor-layout {
+    flex-direction: column;
+  }
+
+  .editor-panel {
+    flex-basis: auto;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    border-left: none;
+    border-top: var(--qik-border-default);
+  }
 }
 
 .not-found {
@@ -70,5 +108,5 @@
   justify-content: center;
   height: 100%;
   text-align: center;
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--qik-text-muted);
 }

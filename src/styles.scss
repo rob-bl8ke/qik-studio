@@ -7,6 +7,75 @@ app-root {
   height: 100%;
 }
 
+:root {
+  --qik-space-1: 4px;
+  --qik-space-2: 8px;
+  --qik-space-3: 12px;
+  --qik-space-4: 16px;
+  --qik-space-5: 20px;
+  --qik-space-6: 24px;
+  --qik-space-10: 40px;
+  --qik-space-15: 60px;
+
+  --qik-border-subtle: 1px solid rgba(0, 0, 0, 0.08);
+  --qik-border-default: 1px solid rgba(0, 0, 0, 0.12);
+  --qik-radius-sm: 4px;
+  --qik-radius-md: 6px;
+
+  --qik-text-muted: rgba(0, 0, 0, 0.54);
+  --qik-text-subtle: rgba(0, 0, 0, 0.6);
+  --qik-danger: #f44336;
+  --qik-warning-bg: #fff3e0;
+  --qik-panel-bg: #fff;
+}
+
+.qik-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--qik-space-10);
+  color: var(--qik-text-muted);
+}
+
+.qik-empty-state mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--qik-space-4);
+  opacity: 0.3;
+}
+
+.qik-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--qik-space-10);
+  color: var(--qik-text-muted);
+  flex-shrink: 0;
+}
+
+.qik-loading-state mat-spinner {
+  margin-bottom: var(--qik-space-4);
+}
+
+.qik-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--qik-space-10);
+  color: var(--qik-danger);
+}
+
+.qik-error-state mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--qik-space-4);
+}
+
 /* Snackbar notification styles */
 .success-snackbar {
   .mat-mdc-snack-bar-container {

@@ -15,5 +15,15 @@ export const BUNDLES_ROUTES: Routes = [
     path: 'edit/:id/:section',
     loadComponent: () => import('./pages/bundle-editor/bundle-editor.component')
       .then(m => m.BundleEditorComponent)
+  },
+  {
+    path: 'edit/:id/:section/:action',
+    loadComponent: () => import('./pages/bundle-editor/bundle-editor.component')
+      .then(m => m.BundleEditorComponent)
+  },
+  {
+    path: 'edit/:id/:section/:action/:itemId',
+    loadComponent: () => import('./pages/bundle-editor/bundle-editor.component')
+      .then(m => m.BundleEditorComponent)
   }
 ];

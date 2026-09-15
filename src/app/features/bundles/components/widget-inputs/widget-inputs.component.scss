@@ -24,8 +24,8 @@
 .widget-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--qik-space-4);
+  margin-top: var(--qik-space-4);
 }
 
 .full-width {
@@ -37,12 +37,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-  color: rgba(0, 0, 0, 0.54);
+  padding: var(--qik-space-10);
+  color: var(--qik-text-muted);
   flex-shrink: 0;
 
   mat-spinner {
-    margin-bottom: 16px;
+    margin-bottom: var(--qik-space-4);
   }
 }
 
@@ -51,18 +51,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-  color: #f44336;
+  padding: var(--qik-space-10);
+  color: var(--qik-danger);
 
   mat-icon {
     font-size: 48px;
     width: 48px;
     height: 48px;
-    margin-bottom: 16px;
+    margin-bottom: var(--qik-space-4);
   }
 
   button {
-    margin-top: 16px;
+    margin-top: var(--qik-space-4);
   }
 }
 
@@ -71,14 +71,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-  color: rgba(0, 0, 0, 0.54);
+  padding: var(--qik-space-10);
+  color: var(--qik-text-muted);
 
   mat-icon {
+    margin-bottom: var(--qik-space-4);
     font-size: 64px;
     width: 64px;
     height: 64px;
-    margin-bottom: 16px;
     opacity: 0.3;
   }
 

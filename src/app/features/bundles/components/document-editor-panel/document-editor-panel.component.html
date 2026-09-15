@@ -1,0 +1,49 @@
+<section class="panel-shell" aria-label="Document editor panel">
+  <header class="panel-header">
+    <div>
+      <p class="eyebrow">Document</p>
+      <h2>{{ mode === 'edit' ? 'Edit document' : 'Add document' }}</h2>
+    </div>
+    <button mat-icon-button type="button" (click)="onCancel()" aria-label="Close document editor">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <form [formGroup]="documentForm" class="document-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="documentForm.get('name')?.hasError('required')">Name is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Output Path</mat-label>
+      <input matInput formControlName="outputPath" />
+      <mat-error *ngIf="documentForm.get('outputPath')?.hasError('required')">Output path is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+
+    <div class="fragments-section">
+      <h3>Select Fragments (drag to reorder)</h3>
+      <mat-list cdkDropList (cdkDropListDropped)="onFragmentDrop($event)">
+        <mat-list-item *ngFor="let fragment of availableFragments; let i = index" cdkDrag [class.selected]="isFragmentSelected(fragment.id)">
+          <mat-checkbox [checked]="isFragmentSelected(fragment.id)" (change)="onFragmentToggle(fragment.id, $event.checked)">
+            {{ fragment.name }}
+          </mat-checkbox>
+        </mat-list-item>
+      </mat-list>
+      <p *ngIf="availableFragments.length === 0" class="no-fragments">No fragments available. Create fragments first.</p>
+    </div>
+
+    <div class="panel-actions">
+      <button mat-button type="button" (click)="onCancel()">Cancel</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="documentForm.invalid">
+        {{ mode === 'edit' ? 'Save changes' : 'Add document' }}
+      </button>
+    </div>
+  </form>
+</section>

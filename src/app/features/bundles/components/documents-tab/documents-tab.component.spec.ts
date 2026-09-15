@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { DocumentsTabComponent } from './documents-tab.component';
-import { DocumentDialogComponent } from '../document-dialog/document-dialog.component';
 import { Bundle, DocumentDefinition, Fragment } from '../../../../shared/models/bundle.model';
 import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
 
 describe('DocumentsTabComponent', () => {
   let component: DocumentsTabComponent;
   let fixture: ComponentFixture<DocumentsTabComponent>;
+  let router: jasmine.SpyObj<Router>;
   let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
 
   const mockFragments: Fragment[] = [
@@ -46,8 +46,11 @@ describe('DocumentsTabComponent', () => {
   let mockBundle: Bundle;
 
   beforeEach(async () => {
+    router = jasmine.createSpyObj('Router', ['navigate']);
+
     await TestBed.configureTestingModule({
-      imports: [DocumentsTabComponent, NoopAnimationsModule]
+      imports: [DocumentsTabComponent, NoopAnimationsModule],
+      providers: [{ provide: Router, useValue: router }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DocumentsTabComponent);
@@ -132,213 +135,29 @@ describe('DocumentsTabComponent', () => {
   });
 
   describe('onAddDocument', () => {
-    it('should open dialog with null document and available fragments', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-
+    it('should navigate to the add-document route panel', fakeAsync(() => {
       component.onAddDocument();
       tick();
 
-      expect(component['dialog'].open).toHaveBeenCalledWith(
-        DocumentDialogComponent,
-        {
-          width: '600px',
-          data: {
-            document: null,
-            fragments: mockFragments
-          }
-        }
-      );
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/bundles/edit',
+        'bundle-1',
+        'documents',
+        'new'
+      ]);
     }));
 
-    it('should add document to bundle when dialog returns result', fakeAsync(() => {
-      const newDocument: DocumentDefinition = {
-        id: 'doc-3',
-        name: 'LICENSE',
-        outputPath: 'LICENSE.md',
-        fragmentIds: ['frag-1']
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newDocument)
-      } as any);
-
-      component.onAddDocument();
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.documents.length).toBe(3);
-      expect(emittedBundle!.documents[2]).toEqual(newDocument);
-    }));
-
-    it('should emit changed event when document added', fakeAsync(() => {
-      const newDocument: DocumentDefinition = {
-        id: 'doc-3',
-        name: 'LICENSE',
-        outputPath: 'LICENSE.md',
-        fragmentIds: []
-      };
-
-      let changedEmitted = false;
-      component.changed.subscribe(() => {
-        changedEmitted = true;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newDocument)
-      } as any);
-
-      component.onAddDocument();
-      tick();
-
-      expect(changedEmitted).toBe(true);
-    }));
-
-    it('should not update bundle when dialog is cancelled', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-      spyOn(component.bundleChange, 'emit');
-
-      component.onAddDocument();
-      tick();
-
-      expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    }));
-
-    it('should preserve existing documents when adding new', fakeAsync(() => {
-      const newDocument: DocumentDefinition = {
-        id: 'doc-3',
-        name: 'LICENSE',
-        outputPath: 'LICENSE.md',
-        fragmentIds: []
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newDocument)
-      } as any);
-
-      component.onAddDocument();
-      tick();
-
-      expect(emittedBundle!.documents[0].id).toBe('doc-1');
-      expect(emittedBundle!.documents[1].id).toBe('doc-2');
-      expect(emittedBundle!.documents[2].id).toBe('doc-3');
-    }));
-  });
-
-  describe('onEditDocument', () => {
-    it('should open dialog with document data', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-
+    it('should navigate to the edit-document route panel', fakeAsync(() => {
       component.onEditDocument(mockDocuments[0]);
       tick();
 
-      expect(component['dialog'].open).toHaveBeenCalledWith(
-        DocumentDialogComponent,
-        {
-          width: '600px',
-          data: {
-            document: mockDocuments[0],
-            fragments: mockFragments
-          }
-        }
-      );
-    }));
-
-    it('should update document when dialog returns result', fakeAsync(() => {
-      const editedDocument: DocumentDefinition = {
-        ...mockDocuments[0],
-        name: 'Updated README',
-        fragmentIds: ['frag-2']
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedDocument)
-      } as any);
-
-      component.onEditDocument(mockDocuments[0]);
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.documents[0].name).toBe('Updated README');
-      expect(emittedBundle!.documents[0].fragmentIds).toEqual(['frag-2']);
-    }));
-
-    it('should emit changed event when document edited', fakeAsync(() => {
-      const editedDocument: DocumentDefinition = {
-        ...mockDocuments[0],
-        name: 'Updated'
-      };
-
-      let changedEmitted = false;
-      component.changed.subscribe(() => {
-        changedEmitted = true;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedDocument)
-      } as any);
-
-      component.onEditDocument(mockDocuments[0]);
-      tick();
-
-      expect(changedEmitted).toBe(true);
-    }));
-
-    it('should not update bundle when edit is cancelled', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-      spyOn(component.bundleChange, 'emit');
-
-      component.onEditDocument(mockDocuments[0]);
-      tick();
-
-      expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    }));
-
-    it('should only update the specific document being edited', fakeAsync(() => {
-      const editedDocument: DocumentDefinition = {
-        ...mockDocuments[0],
-        outputPath: 'docs/README.md'
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedDocument)
-      } as any);
-
-      component.onEditDocument(mockDocuments[0]);
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.documents[0].id).toBe('doc-1');
-      expect(emittedBundle!.documents[0].outputPath).toBe('docs/README.md');
-      expect(emittedBundle!.documents[1].id).toBe('doc-2');
-      expect(emittedBundle!.documents[1].outputPath).toBe('CHANGELOG.md');
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/bundles/edit',
+        'bundle-1',
+        'documents',
+        'edit',
+        'doc-1'
+      ]);
     }));
   });
 

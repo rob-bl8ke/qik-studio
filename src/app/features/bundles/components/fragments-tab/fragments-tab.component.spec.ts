@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { FragmentsTabComponent } from './fragments-tab.component';
-import { FragmentDialogComponent } from '../fragment-dialog/fragment-dialog.component';
 import { Bundle, Fragment } from '../../../../shared/models/bundle.model';
 import { encode } from '../../../../shared/utils/base64.util';
 import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog.service';
@@ -12,7 +11,7 @@ import { ConfirmDialogService } from '../../../../shared/services/confirm-dialog
 describe('FragmentsTabComponent', () => {
   let component: FragmentsTabComponent;
   let fixture: ComponentFixture<FragmentsTabComponent>;
-  let dialog: MatDialog;
+  let router: jasmine.SpyObj<Router>;
   let confirmDialogService: jasmine.SpyObj<ConfirmDialogService>;
 
   const mockFragments: Fragment[] = [
@@ -46,14 +45,16 @@ describe('FragmentsTabComponent', () => {
   };
 
   beforeEach(async () => {
+    router = jasmine.createSpyObj('Router', ['navigate']);
+
     await TestBed.configureTestingModule({
-      imports: [FragmentsTabComponent, MatDialogModule, NoopAnimationsModule]
+      imports: [FragmentsTabComponent, NoopAnimationsModule],
+      providers: [{ provide: Router, useValue: router }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FragmentsTabComponent);
     component = fixture.componentInstance;
-    dialog = TestBed.inject(MatDialog);
-    component.bundle = JSON.parse(JSON.stringify(mockBundle)); // Deep copy to avoid reference issues
+    component.bundle = JSON.parse(JSON.stringify(mockBundle));
   });
 
   it('should create', () => {
@@ -119,205 +120,29 @@ describe('FragmentsTabComponent', () => {
   });
 
   describe('onAddFragment', () => {
-    it('should open dialog with null fragment data', fakeAsync(() => {
-      const dialogSpy = spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-
+    it('should navigate to the add-fragment route panel', fakeAsync(() => {
       component.onAddFragment();
       tick();
 
-      expect(dialogSpy).toHaveBeenCalledWith(FragmentDialogComponent, {
-        width: '90vw',
-        maxWidth: '1200px',
-        data: { fragment: null }
-      });
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/bundles/edit',
+        'bundle-1',
+        'fragments',
+        'new'
+      ]);
     }));
 
-    it('should add fragment to bundle when dialog returns result', fakeAsync(() => {
-      const newFragment: Fragment = {
-        id: 'frag-3',
-        name: 'New Fragment',
-        content: encode('New content')
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newFragment)
-      } as any);
-
-      component.onAddFragment();
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.fragments.length).toBe(3);
-      expect(emittedBundle!.fragments[2]).toEqual(newFragment);
-    }));
-
-    it('should emit changed event when fragment added', fakeAsync(() => {
-      const newFragment: Fragment = {
-        id: 'frag-3',
-        name: 'New Fragment',
-        content: encode('New content')
-      };
-
-      let changedEmitted = false;
-      component.changed.subscribe(() => {
-        changedEmitted = true;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newFragment)
-      } as any);
-
-      component.onAddFragment();
-      tick();
-
-      expect(changedEmitted).toBe(true);
-    }));
-
-    it('should not update bundle when dialog is cancelled', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-      spyOn(component.bundleChange, 'emit');
-
-      component.onAddFragment();
-      tick();
-
-      expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    }));
-
-    it('should preserve other bundle properties when adding fragment', fakeAsync(() => {
-      const newFragment: Fragment = {
-        id: 'frag-3',
-        name: 'New',
-        content: encode('content')
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(newFragment)
-      } as any);
-
-      component.onAddFragment();
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.id).toBe(mockBundle.id);
-      expect(emittedBundle!.name).toBe(mockBundle.name);
-      expect(emittedBundle!.qikScript).toBe(mockBundle.qikScript);
-      expect(emittedBundle!.documents).toEqual(mockBundle.documents);
-    }));
-  });
-
-  describe('onEditFragment', () => {
-    it('should open dialog with fragment data', fakeAsync(() => {
-      const fragmentToEdit = mockFragments[0];
-      const dialogSpy = spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-
-      component.onEditFragment(fragmentToEdit);
-      tick();
-
-      expect(dialogSpy).toHaveBeenCalledWith(FragmentDialogComponent, {
-        width: '90vw',
-        maxWidth: '1200px',
-        data: { fragment: fragmentToEdit }
-      });
-    }));
-
-    it('should update fragment when dialog returns result', fakeAsync(() => {
-      const editedFragment: Fragment = {
-        ...mockFragments[0],
-        name: 'Updated Header',
-        description: 'Updated description'
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedFragment)
-      } as any);
-
+    it('should navigate to the edit-fragment route panel', fakeAsync(() => {
       component.onEditFragment(mockFragments[0]);
       tick();
 
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.fragments.length).toBe(2);
-      expect(emittedBundle!.fragments[0].name).toBe('Updated Header');
-      expect(emittedBundle!.fragments[0].description).toBe('Updated description');
-      expect(emittedBundle!.fragments[1]).toEqual(mockFragments[1]); // Other fragment unchanged
-    }));
-
-    it('should emit changed event when fragment edited', fakeAsync(() => {
-      const editedFragment: Fragment = {
-        ...mockFragments[0],
-        name: 'Updated'
-      };
-
-      let changedEmitted = false;
-      component.changed.subscribe(() => {
-        changedEmitted = true;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedFragment)
-      } as any);
-
-      component.onEditFragment(mockFragments[0]);
-      tick();
-
-      expect(changedEmitted).toBe(true);
-    }));
-
-    it('should not update bundle when edit is cancelled', fakeAsync(() => {
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(undefined)
-      } as any);
-      spyOn(component.bundleChange, 'emit');
-
-      component.onEditFragment(mockFragments[0]);
-      tick();
-
-      expect(component.bundleChange.emit).not.toHaveBeenCalled();
-    }));
-
-    it('should only update the specific fragment being edited', fakeAsync(() => {
-      const editedFragment: Fragment = {
-        ...mockFragments[0],
-        content: encode('New content')
-      };
-
-      let emittedBundle: Bundle | null = null;
-      component.bundleChange.subscribe((updated: Bundle) => {
-        emittedBundle = updated;
-      });
-
-      spyOn(component['dialog'], 'open').and.returnValue({
-        afterClosed: () => of(editedFragment)
-      } as any);
-
-      component.onEditFragment(mockFragments[0]);
-      tick();
-
-      expect(emittedBundle).toBeTruthy();
-      expect(emittedBundle!.fragments[0].id).toBe('frag-1');
-      expect(emittedBundle!.fragments[0].content).toBe(editedFragment.content);
-      expect(emittedBundle!.fragments[1].id).toBe('frag-2');
-      expect(emittedBundle!.fragments[1].content).toBe(mockFragments[1].content);
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/bundles/edit',
+        'bundle-1',
+        'fragments',
+        'edit',
+        'frag-1'
+      ]);
     }));
   });
 

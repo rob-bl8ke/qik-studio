@@ -1,0 +1,37 @@
+<section class="panel-shell" aria-label="Fragment editor panel">
+  <header class="panel-header">
+    <div>
+      <p class="eyebrow">Fragment</p>
+      <h2>{{ mode === 'edit' ? 'Edit fragment' : 'Add fragment' }}</h2>
+    </div>
+    <button mat-icon-button type="button" (click)="onCancel()" aria-label="Close fragment editor">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <form [formGroup]="fragmentForm" class="fragment-form" (ngSubmit)="onSave()">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="fragmentForm.get('name')?.hasError('required')">Name is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Content</mat-label>
+      <textarea matInput formControlName="content" rows="12"></textarea>
+      <mat-error *ngIf="fragmentForm.get('content')?.hasError('required')">Content is required</mat-error>
+    </mat-form-field>
+
+    <div class="panel-actions">
+      <button mat-button type="button" (click)="onCancel()">Cancel</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="fragmentForm.invalid">
+        {{ mode === 'edit' ? 'Save changes' : 'Add fragment' }}
+      </button>
+    </div>
+  </form>
+</section>

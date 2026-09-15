@@ -24,52 +24,76 @@
   </nav>
 
   <section class="editor-content">
-    <ng-container [ngSwitch]="activeSection">
-      <ng-container *ngSwitchCase="'overview'">
-        <app-overview-tab
-          [bundle]="bundle"
-          (bundleChange)="onBundleChange($event)"
-          (changed)="markAsChanged()">
-        </app-overview-tab>
-      </ng-container>
+    <div class="editor-layout" [class.panel-open]="isPanelOpen()">
+      <div class="editor-main">
+        <ng-container [ngSwitch]="activeSection">
+          <ng-container *ngSwitchCase="'overview'">
+            <app-overview-tab
+              [bundle]="bundle"
+              (bundleChange)="onBundleChange($event)"
+              (changed)="markAsChanged()">
+            </app-overview-tab>
+          </ng-container>
 
-      <ng-container *ngSwitchCase="'script'">
-        <app-script-tab
-          [bundle]="bundle"
-          (bundleChange)="onBundleChange($event)"
-          (changed)="markAsChanged()">
-        </app-script-tab>
-      </ng-container>
+          <ng-container *ngSwitchCase="'script'">
+            <app-script-tab
+              [bundle]="bundle"
+              (bundleChange)="onBundleChange($event)"
+              (changed)="markAsChanged()">
+            </app-script-tab>
+          </ng-container>
 
-      <ng-container *ngSwitchCase="'fragments'">
-        <app-fragments-tab
-          [bundle]="bundle"
-          (bundleChange)="onBundleChange($event)"
-          (changed)="markAsChanged()">
-        </app-fragments-tab>
-      </ng-container>
+          <ng-container *ngSwitchCase="'fragments'">
+            <app-fragments-tab
+              [bundle]="bundle"
+              (bundleChange)="onBundleChange($event)"
+              (changed)="markAsChanged()">
+            </app-fragments-tab>
+          </ng-container>
 
-      <ng-container *ngSwitchCase="'documents'">
-        <app-documents-tab
-          [bundle]="bundle"
-          (bundleChange)="onBundleChange($event)"
-          (changed)="markAsChanged()">
-        </app-documents-tab>
-      </ng-container>
+          <ng-container *ngSwitchCase="'documents'">
+            <app-documents-tab
+              [bundle]="bundle"
+              (bundleChange)="onBundleChange($event)"
+              (changed)="markAsChanged()">
+            </app-documents-tab>
+          </ng-container>
 
-      <ng-container *ngSwitchCase="'generate'">
-        <app-generate-preview-tab [bundle]="bundle">
-        </app-generate-preview-tab>
-      </ng-container>
+          <ng-container *ngSwitchCase="'generate'">
+            <app-generate-preview-tab [bundle]="bundle">
+            </app-generate-preview-tab>
+          </ng-container>
 
-      <ng-container *ngSwitchDefault>
-        <app-overview-tab
+          <ng-container *ngSwitchDefault>
+            <app-overview-tab
+              [bundle]="bundle"
+              (bundleChange)="onBundleChange($event)"
+              (changed)="markAsChanged()">
+            </app-overview-tab>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <aside class="editor-panel" *ngIf="isPanelOpen()">
+        <app-fragment-editor-panel
+          *ngIf="activeSection === 'fragments' && panelAction"
           [bundle]="bundle"
-          (bundleChange)="onBundleChange($event)"
-          (changed)="markAsChanged()">
-        </app-overview-tab>
-      </ng-container>
-    </ng-container>
+          [mode]="panelAction"
+          [fragmentId]="panelItemId"
+          (saved)="onFragmentPanelSaved($event)"
+          (cancelled)="onPanelCancelled()">
+        </app-fragment-editor-panel>
+
+        <app-document-editor-panel
+          *ngIf="activeSection === 'documents' && panelAction"
+          [bundle]="bundle"
+          [mode]="panelAction"
+          [documentId]="panelItemId"
+          (saved)="onDocumentPanelSaved($event)"
+          (cancelled)="onPanelCancelled()">
+        </app-document-editor-panel>
+      </aside>
+    </div>
   </section>
 </div>
 

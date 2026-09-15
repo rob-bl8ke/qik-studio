@@ -92,6 +92,7 @@ describe('OverviewTabComponent', () => {
 
     it('should emit changed event when form is updated', (done) => {
       component.changed.subscribe(() => {
+        expect(true).toBeTrue();
         done();
       });
 
