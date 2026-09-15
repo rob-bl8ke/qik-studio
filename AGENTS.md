@@ -30,3 +30,14 @@
 - Update `README.md` or docs when behavior, setup, or workflows change.
 - Keep environment-specific values in `src/environments` and avoid hard-coding secrets or machine-specific settings.
 - If a change affects API contracts or user flows, update the matching docs under `docs/`.
+
+## Agent skills
+
+### Issue tracker
+GitHub Issues are used for this repo. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+The canonical triage label vocabulary is `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+Single-context repo layout: root `CONTEXT.md` plus `docs/adr/`. See `docs/agents/domain.md`.
